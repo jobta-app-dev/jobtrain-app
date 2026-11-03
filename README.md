@@ -8,6 +8,7 @@ A mobile-first daily attendance and reporting app for vocational workshop placem
 - [Screen guide](docs/SCREEN_GUIDE_V2.md)
 - [Design prototype](docs/jobtrain-design.html)
 - [Confirmed decisions](docs/PROJECT_DECISIONS.md)
+- [Implementation tracker](docs/IMPLEMENTATION_TRACKER.md)
 
 ## Local development
 
