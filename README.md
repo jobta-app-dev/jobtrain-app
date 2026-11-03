@@ -2,6 +2,13 @@
 
 A mobile-first daily attendance and reporting app for vocational workshop placements.
 
+## Project documents
+
+- [Requirements](docs/JobTrain%20Reporter%20App%20Requirements.md)
+- [Screen guide](docs/SCREEN_GUIDE_V2.md)
+- [Design prototype](docs/jobtrain-design.html)
+- [Confirmed decisions](docs/PROJECT_DECISIONS.md)
+
 ## Local development
 
 Requirements: Node.js 20.9 or newer and npm.
