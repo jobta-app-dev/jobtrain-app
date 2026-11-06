@@ -41,7 +41,7 @@ Vocational students check in and write a daily report during their workshop plac
 - **FR-10 Daily report:** available after check-in. Text up to 500 characters, with optional photo/PDF attachments. Submit once per day.
 - **FR-11 Rejected report:** the student sees the reviewer's note and can edit and resubmit.
 - **FR-12 History:** list of daily records with a status filter (pending, approved, rejected). Selecting a day shows attendance, report, reviewer, notes, and attachments. Attachments can be previewed. Rejected reports can be edited and resubmitted from here.
-- **FR-13 Profile:** edit name and email. Major, class, workshop, teacher, mentor, and training period are read-only.
+- **FR-13 Profile:** edit name; email is read-only (self-service email changes deferred). Major, class, workshop, teacher, mentor, and training period are read-only.
 
 ### 4.3 Teacher
 
@@ -49,13 +49,13 @@ Vocational students check in and write a daily report during their workshop plac
 - **FR-15 Review Queue:** tabs for Attendance and Reports. Filter by student name, status, and date. Select items and approve in bulk. Open an item to approve or reject. Rejection requires a note.
 - **FR-16** A teacher only sees students in their assigned classes.
 - **FR-17 My Students:** searchable list with class and workshop filters and progress. Opening a student shows a read-only detail page (major, class, workshop, mentor, attendance and report totals, recent reports).
-- **FR-18 Profile:** edit name and email. Assigned classes are shown (with student counts) but managed by admin.
+- **FR-18 Profile:** edit name; email is read-only (self-service email changes deferred). Assigned classes are shown (with student counts) but managed by admin.
 
 ### 4.4 Workshop Mentor
 
 - **FR-19 Review Queue:** same as the teacher queue, but limited to students placed at the mentor's own workshop. No date filter.
 - **FR-20 My Students:** students at the mentor's workshop, with search/filter and a read-only detail page.
-- **FR-21 Profile:** edit name and email.
+- **FR-21 Profile:** edit name; email is read-only (self-service email changes deferred).
 
 ### 4.5 Admin
 
@@ -68,7 +68,7 @@ Vocational students check in and write a daily report during their workshop plac
 - **FR-27 Pending Approvals:** generate an invite code, and approve or reject pending teachers. Approving a teacher assigns the classes they requested.
 - **FR-28 Attendance and Reports:** school-wide table of all submissions. Admin can override a record's status and must give a reason.
 - **FR-29 Logs:** read-only activity table showing who did what and when, with before/after details. Export to CSV.
-- **FR-30 Profile:** edit name and email.
+- **FR-30 Profile:** edit name; email is read-only (self-service email changes deferred).
 
 ### 4.6 Audit log
 
@@ -150,6 +150,8 @@ The prototype fakes several things. The real app should do them properly:
 ## 12. Confirmed Decisions
 
 These choices are fixed for the first version.
+
+- **Self-service email changes deferred (2026-11-07).** At the user’s request, profiles allow name editing and display email as read-only. No confirmation-email flow or privileged self-service email update is included.
 
 - **Check-in from anywhere.** No GPS or location check. The app only stores the check-in time.
 - **One approval is enough.** The first person to approve or reject an attendance record or report wins. That can be the teacher, the mentor, or an admin.

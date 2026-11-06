@@ -8,3 +8,7 @@ These decisions supplement the requirements document. They record choices confir
 - **Date handling:** Store timestamps in UTC. Use `Asia/Jakarta` for school-local calendar rules and displayed dates/times.
 - **Database development:** Prefer a hosted development Supabase project over Docker-based local services.
 - **Design source:** `jobtrain-design.html` is the prototype; `SCREEN_GUIDE_V2.md` describes its screens and behavior.
+
+- **2026-11-07 — Profile email changes deferred:** The user chose “skip mail changes” after confirming that Supabase requires verification for existing-user email changes. Student, teacher, mentor, and admin self-service profiles edit names and display email read-only. No exception to the admin-only service-key rule is needed. FR-13, FR-18, FR-21, and FR-30 reflect this scope change.
+
+- **2026-11-07 — Completion workflow:** Finish all implementation and hosted-development verification, with design validation, subagent review, fixes, tracker evidence, and a clear local commit per completed slice. Continue sequentially without routine confirmation. Public deployment and Git pushes are excluded. Self-service email changes remain deferred.

@@ -2,7 +2,7 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T03 — authentication/student layout alignment verified; successful FR-13 email-change verification remains open.
+**Current focus:** T04 verified and ready for its local commit; T05 mentor workspace is next.
 
 **Last updated:** 2026-11-07
 
@@ -58,14 +58,14 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 - **Requirements:** FR-8–FR-13; related business rules
 - **Depends on:** T02
-- **Status:** In progress
+- **Status:** Done
 - **Acceptance:**
   - [x] FR-8 Today shows active period, placement, attendance, and report.
   - [x] FR-9 check-in is once per school-local day during the active period and requires a workshop assignment.
   - [x] FR-10 reports require check-in, allow up to 500 characters, and enforce JPG/PNG/PDF, at most 3 files, and 5 MB per file.
   - [x] FR-11 rejected reports show the reviewer note and can be edited/resubmitted.
   - [x] FR-12 history filters and details show attendance, reports, reviewers, notes, attachment previews, and rejected-report resubmission.
-  - [ ] FR-13 students can edit name/email; placement fields remain read-only.
+  - [x] FR-13 students can edit their name; email and placement fields remain read-only. Self-service email changes were deferred by the user on 2026-11-07.
 - **Verification:** Complete the phone-sized check-in, submit, reject, edit/resubmit, and history flows, including attachment type and size limits.
 - **Evidence:** Implemented Today, once-per-school-day check-in through `check_in_today`, report create/edit/resubmit with server-side text/file validation, private uploads and 5-minute signed previews, status-filtered history and day details, and student profile identity edits with read-only placement. Added and applied `20261106040039_student_workspace_staff_names` so students can see only assigned staff/reviewer names without email access. On 2026-11-06, hosted-dev browser checks passed active/no-active period, missing-workshop, check-in state, report upload, rejection note and resubmission, history filter/detail, and placement display. Invalid type, oversized file, total attachment count, and 501-character input were rejected; the RLS verifier from T01 confirms one student's records are hidden from another. Today, History, day detail, and Profile were checked at 390px with no horizontal overflow; rejected-report resubmission was performed at that size. The check-in action itself was verified earlier at the default viewport. The workspace navigation and page hierarchy now follow the supplied prototype more closely: desktop sidebar, mobile bottom navigation, and aligned Today, History/detail, and Profile layouts. Today was visually checked at 390px and desktop width; History list/detail and Profile were checked at 390px and 1440px without horizontal overflow. A temporary attempt to assign a workshop to the no-workshop fixture for another mobile check-in was blocked by `guard_profile_update()`; the profile remains unchanged. The active training period was temporarily disabled for the empty-period check and restored; it is active again. FR-13 remains partly unverified: name editing works and placement is read-only, but Auth rejected the reserved `example.com` address used for the email-change check, so a successful change was not confirmed. `getCurrentProfile()` now calls `connection()` to keep request-specific Auth/time work out of prerendering; the affected pages no longer log the Next.js warning. ESLint, TypeScript, `git diff --check`, and `npx next build --webpack` pass. The default Turbopack build cannot bind a local port in this sandbox. Synthetic Auth users and test attendance/report/attachment data remain in hosted dev; SQL cleanup confirmation expired during the earlier cleanup attempt. Security advisor flags the authenticated-only staff-name RPC as a SECURITY DEFINER function (intentional, with an `auth.uid()` active-student guard); leaked-password protection remains disabled as a go-live follow-up.
 
@@ -73,19 +73,31 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 - **Layout alignment (2026-11-07; FR-1–FR-13, Sections 8 and 14):** Retained the existing shadcn primitives and matched the prototype's layout: 248px desktop sidebar, inset mobile brand/role header and bottom navigation, compact Today placement card and two-column steps from tablet width, bordered History rows and one combined detail card, attachment icon/name/View rows, and identity/placement fields followed by Save in Profile. Authentication now has a horizontal brand, role selection with Continue, a role chip, and Back/Create account actions. History uses the existing shadcn Select, preserves its filter when selecting a record and returning, and handles an empty result. Browser checks passed at 390px and desktop widths (1280/1440px) without horizontal overflow; production Profile showed all six placement fields disabled and Save after them. Student/teacher selection, Continue/Back, and the login password toggle were checked without creating users or editing hosted data. Replaced the Turbopack-only Tailwind loader with the official PostCSS plugin because the prior webpack fallback emitted unprocessed Tailwind CSS. The production webpack build, compiled-CSS self-check (`verify:styles`), report regression checks, lint, TypeScript, and diff checks pass. The production preview rendered styled pages after client navigation. The default Turbopack build encountered the environment's process/port restriction before this integration change; it has not been reverified after the change. FR-13 remains open.
 
+- **Completion (2026-11-07):** The user explicitly deferred self-service email changes. FR-13 now covers editable name and read-only email/placement, with the decision recorded in the requirements and decisions log. Browser verification saved a temporary name, confirmed read-only email and six disabled placement fields, and restored the original test name. The profile action ignores forged email/target IDs, rejects deactivated profiles, and updates only the authenticated student's name; regression assertions pass. Lint, TypeScript through the production webpack build, compiled CSS verification, and the prior FR-8–FR-12 workflow/RLS evidence satisfy T03. No privileged email-update exception was introduced.
+
 ### T04 — Teacher workspace
 
 - **Requirements:** FR-14–FR-18
 - **Depends on:** T03
-- **Status:** Not started
+- **Status:** Done
 - **Acceptance:**
-  - [ ] FR-14 dashboard shows review counts and recent items with actions only for pending work.
-  - [ ] FR-15 queue tabs, search, status/date filters, bulk approval, and rejection notes work.
-  - [ ] FR-16 teachers can access only students in their assigned classes.
-  - [ ] FR-17 My Students search/filters and read-only student details work.
-  - [ ] FR-18 teachers can edit identity fields; class assignments remain admin-managed.
+  - [x] FR-14 dashboard shows review counts and recent items with actions only for pending work.
+  - [x] FR-15 queue tabs, search, status/date filters, bulk approval, and rejection notes work.
+  - [x] FR-16 teachers can access only students in their assigned classes.
+  - [x] FR-17 My Students search/filters and read-only student details work.
+  - [x] FR-18 teachers can edit their name; email is read-only and class assignments remain admin-managed.
 - **Verification:** Check assigned-class boundaries, queue filters, pending-only actions, rejection notes, bulk skips, and competing review decisions.
-- **Evidence:** Not run.
+- **Implementation checkpoints:**
+  - [x] Shared teacher navigation, dashboard counts, and up to five recent queue records.
+  - [x] Filtered review queue, mobile Dialog/desktop Card, rejection notes, conflict handling, and bulk approval with skip counts.
+  - [x] Assigned-student list/detail, profile name edits, and acceptance/security checks.
+- **Evidence (2026-11-07):** Implemented the shared navigation, dashboard, paginated queue, student list/detail, and name-only teacher profile using shadcn and the prototype layout. Applied migration `20261106191623_teacher_workspace_read_models` with `security_invoker` views for queue/totals and a guarded, names-only staff lookup; regenerated database types. Existing pending-only RPCs handle review writes. `npm run verify:rls` passed for students, both assigned teachers, assigned/unassigned mentors, admin, pending/rejected teachers, and deleted accounts, including the new views, staff-name scope, storage, protected fields, decisions, and audits. The verifier restored seeded states and removed its fixtures. `npm run verify:teacher` passes strict keys/dates/filters, pagination recovery from PostgREST 416, unmatched search, required notes, unavailable items, competing decisions, and bulk deduplication/skips/failures. `verify:student` also passes student/teacher name-edit boundaries and report/upload regressions.
+- **Browser acceptance:** Production preview checked at 1280px and 390px. Verified dashboard counts/up-to-five items; queue tabs, student search, status/calendar filters and two-page results; saved rejection notes; signed-image preview; pending-only controls; mobile detail Dialog and nested rejection Dialog; phone approval; and the exact competing-review message naming the assigned mentor. Bulk approval reported `1 approved; 1 skipped (already reviewed)` after the mentor decided one selected item. Verified student search and major/class/workshop choices, empty results, read-only placement/mentor/totals/recent reports, and 404 for another class’s student. Teacher name saved and was restored; email stays read-only and assigned classes show student counts with no editing controls. Student profile/navigation regression passed after sharing components. No body overflow at either tested width. Added loading skeletons and retry error states for the teacher workspace and Profile. Final out-of-range-page recovery and empty states were checked after rebuilding. All 31 temporary browser attendance/report rows, attachment metadata and the test image were removed; the original teacher name was confirmed restored. Audit history was retained.
+- **Final checks:** Lint, production TypeScript/webpack build, `verify:styles`, `verify:teacher`, `verify:student`, and `git diff --check` pass. Security advisors show the same two existing findings (guarded student staff-name RPC and leaked-password protection); the new reviewer lookup adds no exposed SECURITY DEFINER finding. Performance advisors show 11 existing multiple-policy warnings and four unused indexes. The sandbox still requires the webpack build fallback; no production deploy or commit was made.
+
+- **Review follow-up (2026-11-07; FR-15):** Removed automatic detail-closing navigation after single/bulk reviews. Completion refreshes the current route; explicit Dialog dismissal remains available. Added delayed-response assertions running the actual client handlers for successful single/bulk reviews and conflicting decisions across unchanged context, another page, new search/status/date filters, pagination, and another selected item. The regression failed before the fix and all 15 cases now pass; explicit close also passes. `verify:teacher`, lint, production TypeScript/webpack build, and `git diff --check` pass. This changes only client completion behavior; no database/RLS changes or hosted mutations were made. Live browser timing was not rerun.
+
+- **Commit checkpoint (2026-11-07):** Desktop/390px design validation passed against the prototype (sidebar/split detail and mobile Dialog; no overflow). Focused subagent re-review confirmed the navigation fix and found no new issue. Teacher/student regression checks, lint and production build pass. Intended local commit: `feat: complete teacher workspace and profile editing`.
 
 ### T05 — Workshop mentor workspace
 
@@ -95,7 +107,7 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 - **Acceptance:**
   - [ ] FR-19 mentor review queue is limited to the mentor’s workshop and has no date filter.
   - [ ] FR-20 My Students and read-only student details are limited to the mentor’s workshop.
-  - [ ] FR-21 mentors can edit identity fields.
+  - [ ] FR-21 mentors can edit their name; email is read-only.
 - **Verification:** Confirm that a mentor cannot view or review students assigned to another workshop.
 - **Evidence:** Not run.
 
@@ -106,7 +118,7 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 - **Status:** Not started
 - **Acceptance:**
   - [ ] FR-22 dashboard shows pending teacher approvals, school metrics, attendance chart, and recent activity.
-  - [ ] FR-30 admins can edit identity fields.
+  - [ ] FR-30 admins can edit their name; email is read-only.
 - **Verification:** Compare displayed metrics with the underlying records and save profile changes.
 - **Evidence:** Not run.
 
@@ -162,5 +174,5 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 ## Checkpoints
 
 - **Foundation:** T00–T02 complete; project setup, database access rules, and authentication are in place.
-- **Core workflows:** T03 is in progress; teacher and mentor workspaces (T04–T05) have not started.
+- **Core workflows:** T03 is complete; teacher workspace (T04) is complete and mentor workspace (T05) has not started.
 - **Admin and launch:** T06–T10 have not started.

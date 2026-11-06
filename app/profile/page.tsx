@@ -1,7 +1,8 @@
 import { LogOut } from "lucide-react";
 import { redirect } from "next/navigation";
 import { StudentNav } from "@/components/student/student-nav";
-import { StudentProfileForm } from "@/components/student/profile-form";
+import { TeacherProfile } from "@/components/teacher/teacher-profile";
+import { ProfileForm } from "@/components/workspace/profile-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,8 @@ export const instant = false;
 export default async function ProfilePage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
+
+  if (profile.role === "teacher" && profile.status === "active") return <TeacherProfile />;
 
   if (profile.role !== "student") {
     return (
@@ -66,7 +69,7 @@ export default async function ProfilePage() {
               </div>
             </CardHeader>
             <CardContent>
-              <StudentProfileForm email={profile.email} name={profile.name}>
+              <ProfileForm email={profile.email} name={profile.name}>
                 <div className="grid gap-3 md:grid-cols-2">
                   <ProfileField label="Class" value={classRoom?.name ?? "Not assigned"} hint="Contact admin to change" />
                   <ProfileField label="Workshop" value={workshop?.name ?? "Not assigned"} hint="Contact admin to change" />
@@ -75,7 +78,7 @@ export default async function ProfilePage() {
                   <ProfileField label="Major" value={major?.name ?? "Not assigned"} />
                   <ProfileField label="Training period" value={period ? `${period.name} (${formatSchoolDate(period.start_date, { dateStyle: "medium" })} – ${formatSchoolDate(period.end_date, { dateStyle: "medium" })})` : "No active period"} />
                 </div>
-              </StudentProfileForm>
+              </ProfileForm>
             </CardContent>
           </Card>
           <Card>

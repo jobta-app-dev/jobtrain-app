@@ -86,3 +86,43 @@ assert.equal((await uploader.uploadReportAttachments(report.id, files)).ok, fals
 assert.equal(registered.length, 0);
 assert.equal(removed.length, 2);
 console.log("PASS files go directly to storage; Server Actions receive small metadata only; failed uploads clean up");
+
+const nameUpdates = [];
+const profileActions = load("app/profile/actions.ts", {
+  "next/cache": { revalidatePath() {} },
+  "next/navigation": { redirect() { throw new Error("Unexpected redirect"); } },
+  "@/lib/supabase/server": { createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: { id: profile.id } } }), updateUser: () => assert.fail("Email must not be changed") },
+    from: () => ({
+      select: () => query({ data: profile, error: null }),
+      update: (values) => {
+        nameUpdates.push(values);
+        const q = query({ data: { id: profile.id }, error: null });
+        q.eq = (field, value) => { assert.equal(field, "id"); assert.equal(value, profile.id); return q; };
+        return q;
+      },
+    }),
+  }) },
+});
+const profileData = new FormData();
+profileData.set("name", "Updated own name");
+profileData.set("email", "forged@mail.com");
+profileData.set("id", "another-user");
+assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, true);
+assert.deepEqual(nameUpdates, [{ name: "Updated own name" }]);
+profile.deleted = true;
+assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, false);
+profile.deleted = false;
+assert.equal(nameUpdates.length, 1);
+console.log("PASS profile updates only the signed-in student's name; forged email/target fields and deleted accounts cannot change identity");
+
+profile.role = "teacher";
+assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, true);
+profile.status = "pending";
+assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, false);
+profile.status = "rejected";
+assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, false);
+profile.status = "active";
+profile.role = "student";
+assert.equal(nameUpdates.length, 2);
+console.log("PASS active teacher can edit own name; pending/rejected teachers cannot");

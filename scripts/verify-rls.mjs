@@ -294,6 +294,19 @@ const run = async () => {
   }
   const [report1, report2] = reports;
 
+  for (const [label, client, ids] of [["student", student1, [account.student1.id]], ["teacher1", teacher1, [account.student1.id]], ["teacher2", teacher2, [account.student2.id]], ["mentor", mentor1, studentIds], ["unassigned mentor", mentor2, []], ["admin", admin, studentIds]]) {
+    const queue = await unwrap(client.from("review_queue").select("id, student_id, kind").in("id", [...state.attendanceIds, ...state.reportIds]), `${label} queue view`);
+    assertStudentIds(queue, ids.flatMap((id) => [id, id]), `${label} queue view preserves attendance/report RLS`);
+    const totals = await unwrap(client.from("student_review_totals").select("*").in("student_id", studentIds), `${label} totals view`);
+    assertStudentIds(totals, ids, `${label} totals preserve student scope`);
+    check(totals.every((row) => row.attendance_total >= 1 && row.report_total >= 1), `${label} totals include both record types`);
+  }
+  const staffNames = await unwrap(teacher1.rpc("get_reviewer_staff_names"), "teacher staff names");
+  check(staffNames.some((person) => person.id === account.teacher1.id) && staffNames.some((person) => person.id === account.mentor1.id) && !staffNames.some((person) => person.id === account.teacher2.id), "teacher staff lookup includes assigned staff only");
+  await expectNoRows(mentor2.rpc("get_reviewer_staff_names"), "unassigned mentor cannot enumerate staff");
+  await expectNoRows(student1.rpc("get_reviewer_staff_names"), "reviewer staff lookup blocks student role");
+
+
   for (const field of ["id", "student_id", "period_id", "created_at", "date"]) {
     const value = field === "date" ? "2099-01-01" : field === "created_at" ? "2099-01-01T00:00:00Z" : randomUUID();
     await expectFunctionError(
@@ -466,12 +479,18 @@ const run = async () => {
   await expectNoRows(teacher2.from("profiles").select("id").eq("id", account.student1.id), "pending teacher cannot read other profiles");
   await expectNoRows(teacher2.from("reports").select("id"), "pending teacher cannot read reports");
   await expectNoRows(teacher2.from("attendance").select("id"), "pending teacher cannot read attendance");
+  await expectNoRows(teacher2.from("review_queue").select("*"), "pending teacher cannot read review_queue");
+  await expectNoRows(teacher2.from("student_review_totals").select("*"), "pending teacher cannot read student_review_totals");
+  await expectNoRows(teacher2.rpc("get_reviewer_staff_names"), "pending teacher cannot enumerate staff");
   const ownPendingProfile = await unwrap(teacher2.from("profiles").select("id").eq("id", account.teacher2.id), "pending teacher reads own profile");
   check(ownPendingProfile.length === 1, "pending teacher can read own profile");
   await unwrap(admin.rpc("reject_teacher_registration", { p_teacher_id: account.teacher2.id }), "admin rejects pending teacher");
   await expectNoRows(teacher2.from("classes").select("id"), "rejected teacher cannot read classes");
   await expectNoRows(teacher2.from("reports").select("id"), "rejected teacher cannot read reports");
   await expectNoRows(teacher2.from("attendance").select("id"), "rejected teacher cannot read attendance");
+  await expectNoRows(teacher2.from("review_queue").select("*"), "rejected teacher cannot read review_queue");
+  await expectNoRows(teacher2.from("student_review_totals").select("*"), "rejected teacher cannot read student_review_totals");
+  await expectNoRows(teacher2.rpc("get_reviewer_staff_names"), "rejected teacher cannot enumerate staff");
   const ownRejectedProfile = await unwrap(teacher2.from("profiles").select("id").eq("id", account.teacher2.id), "rejected teacher reads own profile");
   check(ownRejectedProfile.length === 1, "rejected teacher can read own profile");
   await expectFunctionError(admin.rpc("reject_teacher_registration", { p_teacher_id: account.teacher2.id }), "teacher rejection is pending-only", "Teacher request is no longer pending");
@@ -498,6 +517,8 @@ const run = async () => {
   await expectNoRows(student2.from("reports").select("id"), "deactivated student cannot read reports");
   await expectNoRows(student2.from("attendance").select("id"), "deactivated student cannot read attendance");
 
+  await expectNoRows(student2.from("review_queue").select("*"), "deactivated student cannot read review_queue");
+  await expectNoRows(student2.from("student_review_totals").select("*"), "deactivated student cannot read student_review_totals");
   const auditIds = [...state.attendanceIds, ...state.reportIds, account.teacher2.id, createdClassId, request.id, state.inviteCodeAuditId];
   const audit = await unwrap(admin.from("audit_logs").select("action, actor_id, target_id").in("target_id", auditIds), "verify audit records");
   const recentAudit = await unwrap(admin.from("audit_logs").select("action, target_type").gte("created_at", state.startedAt), "verify audit trigger events");

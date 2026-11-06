@@ -491,7 +491,34 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      review_queue: {
+        Row: {
+          body: string | null
+          check_in_at: string | null
+          created_at: string | null
+          date: string | null
+          id: string | null
+          kind: string | null
+          period_id: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string | null
+          student_id: string | null
+        }
+        Relationships: []
+      }
+      student_review_totals: {
+        Row: {
+          attendance_approved: number | null
+          attendance_total: number | null
+          last_activity: string | null
+          report_approved: number | null
+          report_total: number | null
+          student_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       approve_teacher_registration: {
@@ -522,7 +549,17 @@ export type Database = {
       generate_teacher_invite_code: { Args: never; Returns: string }
       get_my_student_staff: {
         Args: never
-        Returns: { id: string; name: string }[]
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
+      get_reviewer_staff_names: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+        }[]
       }
       override_attendance_status: {
         Args: { p_attendance_id: string; p_reason: string; p_status: string }
@@ -537,15 +574,20 @@ export type Database = {
         Returns: undefined
       }
       review_attendance: {
-        Args: { p_attendance_id: string; p_note?: string | null; p_status: string }
+        Args: { p_attendance_id: string; p_note?: string; p_status: string }
         Returns: undefined
       }
       review_report: {
-        Args: { p_note?: string | null; p_report_id: string; p_status: string }
+        Args: { p_note?: string; p_report_id: string; p_status: string }
         Returns: undefined
       }
       save_class_with_teachers: {
-        Args: { p_class_id: string | null; p_major_id: string; p_name: string; p_teacher_ids: string[] }
+        Args: {
+          p_class_id: string
+          p_major_id: string
+          p_name: string
+          p_teacher_ids: string[]
+        }
         Returns: string
       }
       submit_teacher_registration: {
