@@ -17,3 +17,26 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Mark a task `Done` only after its acceptance criteria and verification are complete. Keep unfinished work `In progress`; use `Blocked` and record the blocker when work cannot continue.
 - Keep requirement IDs linked to the task being changed. Record decisions that alter requirement meaning or scope in `docs/PROJECT_DECISIONS.md` and update affected tracker rows.
 - Keep one task `In progress` at a time unless the user explicitly asks for parallel work.
+
+## Source of truth
+
+Read `docs/REQUIREMENTS.md` before any task. Use `docs/prototype/design.html` and `docs/SCREEN_GUIDE.md` only as the visual and behavior reference. If something is unclear or missing in the requirements, ask instead of guessing.
+
+## Stack and rules
+
+- Next.js (App Router, TypeScript), Supabase (Auth, Postgres, Storage), shadcn/ui, Tailwind.
+- Do not add an ORM. Use `supabase-js` with generated types.
+- Permissions are enforced by Supabase RLS, never only in the UI.
+- The service role key is used only in server-side admin code, after verifying the caller is an admin. Never expose it to the browser.
+- All schema changes go in `supabase/migrations/` as SQL files.
+- Reads in Server Components, writes in Server Actions. No separate API server.
+- Multi-step writes (teacher approval, class save with teachers) are single Postgres functions.
+- Use shadcn/ui components and match the prototype's layout.
+- Do not add features, libraries, or abstractions that are not in the requirements.
+
+## Definition of done
+
+- TypeScript builds and lint passes.
+- Works on a phone-sized screen.
+- RLS verified as each affected role, including a role that must be blocked.
+- Loading, empty, and error states handled.

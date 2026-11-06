@@ -6,4 +6,5 @@ These decisions supplement the requirements document. They record choices confir
 - **Student registration:** Students can self-register. Class is required; workshop is optional. Students without an assigned workshop cannot check in or submit reports until one is assigned.
 - **User deactivation:** Deactivate users by setting `profiles.deleted` to `true`. Deactivated users cannot access the app; their reports, attendance, and audit history remain.
 - **Date handling:** Store timestamps in UTC. Use `Asia/Jakarta` for school-local calendar rules and displayed dates/times.
+- **Database development:** Prefer a hosted development Supabase project over Docker-based local services.
 - **Design source:** `jobtrain-design.html` is the prototype; `SCREEN_GUIDE_V2.md` describes its screens and behavior.

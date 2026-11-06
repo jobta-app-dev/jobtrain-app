@@ -1,10 +1,10 @@
 # Implementation tracker
 
-Use this file to track implementation progress against [the requirements](JobTrain%20Reporter%20App%20Requirements.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
+Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** None. Project foundation and documentation are complete; next task is T01.
+**Current focus:** T03 — authentication/student layout alignment verified; successful FR-13 email-change verification remains open.
 
-**Last updated:** 2026-11-03
+**Last updated:** 2026-11-07
 
 **Statuses:** `Not started` · `In progress` · `Blocked` · `Done`
 
@@ -23,47 +23,55 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 ### T01 — Supabase schema, access control, and storage
 
-- **Requirements:** Sections 5–7; confirmed deactivation and date decisions
+- **Requirements:** Sections 5–7 and 16; confirmed deactivation and date decisions
 - **Depends on:** T00
-- **Status:** Not started
 - **Acceptance:**
-  - [ ] Section 5 tables, relationships, uniqueness and status constraints are migrated, including `profiles.deleted`.
-  - [ ] Section 6 RLS policies enforce student, teacher, mentor, admin, pending-teacher, and deactivated-user access.
-  - [ ] Private attachment storage permits only the owner, assigned reviewers, and admins, using signed URLs.
-  - [ ] Required transactional functions, audit hooks, and generated TypeScript types are in place.
-- **Verification:** Apply migrations cleanly; exercise the role access matrix, first-review-wins behavior, deactivated-user access, and attachment permissions.
-- **Evidence:** Not run.
+  - [x] Supabase CLI is pinned in npm and `supabase/config.toml` defines a private attachment bucket with the required size and MIME limits.
+  - [x] Section 5 tables, relationships, uniqueness and status constraints are migrated, including `profiles.deleted`.
+  - [x] Section 6 RLS policies cover student, teacher, mentor, admin, pending-teacher, and deactivated-user access.
+  - [x] Private attachment storage RLS permits only the owner, assigned reviewers, and admins; file limits are enforced. Signed-URL previews are tracked in T03.
+  - [x] Pending-only review functions, teacher approval, atomic class/teacher saving, and audit logging are applied and verified.
+  - [x] Development seed data and login accounts can be seeded repeatedly without duplicates or password changes.
+- **Status:** Done
+- **Verification:** Recheck hosted migrations, RLS policies and functions; verify seed counts; exercise each role's RLS scope and first-review-wins; check Supabase security/performance advisors.
+- **Evidence:** Project `voejjwmjkbznurnyhcwd` is **Job Train App - Dev** in **JobTrain Org**. The three baseline migrations and migration `20261105111014` (`role_review_and_class_assignment_functions`) are applied. Inspection confirmed its admin policies add to, rather than replace, the existing role policies. `npm run verify:rls` passed for students, assigned/unassigned teachers and mentors, admin access, pending/rejected teacher restrictions, deleted-user access, storage access, rejection notes, first-review-wins, teacher approval, class saving, profile protection, and audit triggers. The verifier restored seeded profile states and removed temporary rows/storage; test audit entries were retained. Its cleanup handles response-loss cases with unique fixture identifiers, denial checks fail on unexpected query errors, and admin update checks require returned rows. `node --check`, targeted ESLint, and `git diff --check` pass. The private `report-attachments` bucket has a 5 MiB limit and JPG/PNG/PDF allowlist. Seven development Auth users are seeded and repeatability was verified. The security advisor reports leaked-password protection disabled. The performance advisor lists 14 unused indexes and 11 multiple-permissive-policy warnings after adding admin policies. Docker was not used.
+
+- **Review follow-up (2026-11-07):** Applied migration `20261106173719_protect_record_updates_and_require_class_teachers` to hosted dev. A trigger now limits non-admin attendance/report updates to the fields allowed for the caller; admin and service access remain available. Class saving rejects null or empty teacher lists before changing assignments. Extended `verify:rls` covers student identity/date/period changes, teacher/mentor content and check-in tampering, preserved class assignments after invalid saves, normal reviews, and admin writes. All checks pass; temporary fixtures and seeded profile states were restored, with audit records retained.
 
 ### T02 — Authentication and registration
 
 - **Requirements:** FR-1–FR-7
 - **Depends on:** T01
-- **Status:** Not started
+- **Status:** Done
 - **Acceptance:**
-  - [ ] FR-1 email/password sign-in and show/hide password control work.
-  - [ ] FR-2 users route to the correct role home screen.
-  - [ ] FR-3 students self-register with class required and workshop optional; passwords stay in Supabase Auth.
-  - [ ] FR-4 teachers register with one or more requested classes and an invite code.
-  - [ ] FR-5 admin-generated teacher invite codes are validated and stored.
-  - [ ] FR-6 pending/rejected teachers cannot use teacher screens and see the correct approval state.
-  - [ ] FR-7 users can sign out from Profile.
-- **Verification:** Walk through student signup/sign-in, pending teacher approval, rejected teacher access, and role routing.
-- **Evidence:** Not run.
+  - [x] FR-1 email/password sign-in and show/hide password control work.
+  - [x] FR-2 users route to the correct role home screen.
+  - [x] FR-3 students self-register with class required and workshop optional; passwords stay in Supabase Auth.
+  - [x] FR-4 teachers register with one or more requested classes and an invite code.
+  - [x] FR-5 invite codes are validated and consumed at registration; admin generation UI is tracked in T07/FR-27.
+  - [x] FR-6 pending/rejected teachers cannot use teacher screens and see the correct approval state.
+  - [x] FR-7 users can sign out from Profile.
+- **Verification:** Walk through student signup/sign-in, pending teacher approval, rejected teacher access, and role routing; verify Supabase email confirmation is off as required in Section 15.
+- **Evidence:** On 2026-11-06, browser smoke checks passed student signup/sign-in (class required; workshop optional), teacher registration with an invite (invite consumed and requested class stored), pending/rejected/active teacher gating, student/teacher/mentor/admin routing, sign-out, and password visibility. Fixed class/workshop option labels and Base UI link-button props discovered during the checks. Email confirmation is off in the hosted project. Temporary smoke users were created in the dev project; cleanup of their Auth rows is still pending because the connected SQL tool requires a confirmation that expires before execution.
 
 ### T03 — Student workspace
 
 - **Requirements:** FR-8–FR-13; related business rules
 - **Depends on:** T02
-- **Status:** Not started
+- **Status:** In progress
 - **Acceptance:**
-  - [ ] FR-8 Today shows active period, placement, attendance, and report.
-  - [ ] FR-9 check-in is once per school-local day during the active period and requires a workshop assignment.
-  - [ ] FR-10 reports require check-in, allow up to 500 characters, and enforce JPG/PNG/PDF, at most 3 files, and 5 MB per file.
-  - [ ] FR-11 rejected reports show the reviewer note and can be edited/resubmitted.
-  - [ ] FR-12 history filters and details show attendance, reports, reviewers, notes, attachment previews, and rejected-report resubmission.
+  - [x] FR-8 Today shows active period, placement, attendance, and report.
+  - [x] FR-9 check-in is once per school-local day during the active period and requires a workshop assignment.
+  - [x] FR-10 reports require check-in, allow up to 500 characters, and enforce JPG/PNG/PDF, at most 3 files, and 5 MB per file.
+  - [x] FR-11 rejected reports show the reviewer note and can be edited/resubmitted.
+  - [x] FR-12 history filters and details show attendance, reports, reviewers, notes, attachment previews, and rejected-report resubmission.
   - [ ] FR-13 students can edit name/email; placement fields remain read-only.
 - **Verification:** Complete the phone-sized check-in, submit, reject, edit/resubmit, and history flows, including attachment type and size limits.
-- **Evidence:** Not run.
+- **Evidence:** Implemented Today, once-per-school-day check-in through `check_in_today`, report create/edit/resubmit with server-side text/file validation, private uploads and 5-minute signed previews, status-filtered history and day details, and student profile identity edits with read-only placement. Added and applied `20261106040039_student_workspace_staff_names` so students can see only assigned staff/reviewer names without email access. On 2026-11-06, hosted-dev browser checks passed active/no-active period, missing-workshop, check-in state, report upload, rejection note and resubmission, history filter/detail, and placement display. Invalid type, oversized file, total attachment count, and 501-character input were rejected; the RLS verifier from T01 confirms one student's records are hidden from another. Today, History, day detail, and Profile were checked at 390px with no horizontal overflow; rejected-report resubmission was performed at that size. The check-in action itself was verified earlier at the default viewport. The workspace navigation and page hierarchy now follow the supplied prototype more closely: desktop sidebar, mobile bottom navigation, and aligned Today, History/detail, and Profile layouts. Today was visually checked at 390px and desktop width; History list/detail and Profile were checked at 390px and 1440px without horizontal overflow. A temporary attempt to assign a workshop to the no-workshop fixture for another mobile check-in was blocked by `guard_profile_update()`; the profile remains unchanged. The active training period was temporarily disabled for the empty-period check and restored; it is active again. FR-13 remains partly unverified: name editing works and placement is read-only, but Auth rejected the reserved `example.com` address used for the email-change check, so a successful change was not confirmed. `getCurrentProfile()` now calls `connection()` to keep request-specific Auth/time work out of prerendering; the affected pages no longer log the Next.js warning. ESLint, TypeScript, `git diff --check`, and `npx next build --webpack` pass. The default Turbopack build cannot bind a local port in this sandbox. Synthetic Auth users and test attendance/report/attachment data remain in hosted dev; SQL cleanup confirmation expired during the earlier cleanup attempt. Security advisor flags the authenticated-only staff-name RPC as a SECURITY DEFINER function (intentional, with an `auth.uid()` active-student guard); leaked-password protection remains disabled as a go-live follow-up.
+
+- **Review follow-up (2026-11-07):** Reports now send text and attachment count through the save action, upload file bytes directly from the browser to the private bucket, and register metadata through a Server Action. Storage enforces size, type, ownership, and count. A zero-row report update returns a conflict message instead of success and refreshes the affected pages. `npm run verify:student` passes the simulated concurrent-review case, valid and invalid file limits, metadata-only action calls, and failed-upload cleanup. Hosted RLS verification accepted three 5 MiB PDFs, blocked a fourth file, and confirmed size/type enforcement independently of the UI. A browser submission with a 2 MiB PDF succeeded; its temporary report, attendance, and file were removed afterward. Lint, TypeScript, `git diff --check`, and the production webpack build pass. FR-13 remains unverified as recorded above.
+
+- **Layout alignment (2026-11-07; FR-1–FR-13, Sections 8 and 14):** Retained the existing shadcn primitives and matched the prototype's layout: 248px desktop sidebar, inset mobile brand/role header and bottom navigation, compact Today placement card and two-column steps from tablet width, bordered History rows and one combined detail card, attachment icon/name/View rows, and identity/placement fields followed by Save in Profile. Authentication now has a horizontal brand, role selection with Continue, a role chip, and Back/Create account actions. History uses the existing shadcn Select, preserves its filter when selecting a record and returning, and handles an empty result. Browser checks passed at 390px and desktop widths (1280/1440px) without horizontal overflow; production Profile showed all six placement fields disabled and Save after them. Student/teacher selection, Continue/Back, and the login password toggle were checked without creating users or editing hosted data. Replaced the Turbopack-only Tailwind loader with the official PostCSS plugin because the prior webpack fallback emitted unprocessed Tailwind CSS. The production webpack build, compiled-CSS self-check (`verify:styles`), report regression checks, lint, TypeScript, and diff checks pass. The production preview rendered styled pages after client navigation. The default Turbopack build encountered the environment's process/port restriction before this integration change; it has not been reverified after the change. FR-13 remains open.
 
 ### T04 — Teacher workspace
 
@@ -153,6 +161,6 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 ## Checkpoints
 
-- **Foundation:** T01–T02 complete; schema, access rules, and account flows are ready.
-- **Core workflows:** T03–T05 complete; students, teachers, and mentors can complete their flows.
-- **Admin and launch:** T06–T10 complete; administration, audit, cross-cutting requirements, and go-live checks are complete.
+- **Foundation:** T00–T02 complete; project setup, database access rules, and authentication are in place.
+- **Core workflows:** T03 is in progress; teacher and mentor workspaces (T04–T05) have not started.
+- **Admin and launch:** T06–T10 have not started.
