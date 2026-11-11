@@ -88,6 +88,9 @@ const signIn = async (email) => {
 };
 
 const state = {
+  originalAdminName: null,
+  adminId: null,
+  adminNameChanged: false,
   originalTeacher2: null,
   originalStudent2: null,
   teacherStatusChanged: false,
@@ -206,6 +209,17 @@ const restore = async () => {
       failures.push(`restore student2 deleted flag: ${error.message}`);
     }
   }
+  if (state.adminNameChanged && state.adminId && state.originalAdminName) {
+    try {
+      const { data, error } = await service.from("profiles").select("name").eq("id", state.adminId).single();
+      if (error) throw error;
+      if (data.name !== state.originalAdminName) {
+        await attempt("restore admin name", service.from("profiles").update({ name: state.originalAdminName }).eq("id", state.adminId));
+      }
+    } catch (error) {
+      failures.push(`restore admin name: ${error.message}`);
+    }
+  }
   if (state.originalTeacher2 && state.teacherStatusChanged) {
     const { data, error } = await service.from("profiles").select("status").eq("id", state.originalTeacher2.id).single();
     if (error || data.status !== state.originalTeacher2.status) failures.push("teacher2 status was not restored");
@@ -213,6 +227,10 @@ const restore = async () => {
   if (state.originalStudent2 && state.studentDeletedChanged) {
     const { data, error } = await service.from("profiles").select("deleted").eq("id", state.originalStudent2.id).single();
     if (error || data.deleted !== state.originalStudent2.deleted) failures.push("student2 deleted flag was not restored");
+  }
+  if (state.originalAdminName && state.adminNameChanged) {
+    const { data, error } = await service.from("profiles").select("name").eq("id", state.adminId).single();
+    if (error || data.name !== state.originalAdminName) failures.push("admin name was not restored");
   }
   if (failures.length) throw new Error(`Fixture cleanup failed:\n${failures.join("\n")}`);
 };
@@ -224,7 +242,7 @@ const run = async () => {
     emails.slice(1).map(signIn),
   );
   const profileRows = await unwrap(
-    admin.from("profiles").select("id, email, role, status, deleted, class_id, workshop_id").in("email", emails),
+    admin.from("profiles").select("id, name, email, role, status, deleted, class_id, workshop_id").in("email", emails),
     "load seeded profiles",
   );
   const profiles = new Map(profileRows.map((profile) => [profile.email, profile]));
@@ -233,6 +251,16 @@ const run = async () => {
   for (const [name, role] of [["admin", "admin"], ["teacher1", "teacher"], ["teacher2", "teacher"], ["student1", "student"], ["student2", "student"], ["mentor1", "mentor"], ["mentor2", "mentor"]]) {
     check(account[name]?.role === role && account[name].status === "active" && !account[name].deleted, `${name} is an active ${role}`);
   }
+  check(Boolean(account.admin?.name), "admin profile has a display name");
+  state.adminId = account.admin.id;
+  state.originalAdminName = account.admin.name;
+  state.adminNameChanged = true;
+  const changedAdminName = `${account.admin.name} RLS ${randomUUID().slice(0, 8)}`;
+  const updatedAdmin = await unwrap(
+    admin.from("profiles").update({ name: changedAdminName }).eq("id", account.admin.id).select("name").single(),
+    "admin edits own name",
+  );
+  check(updatedAdmin.name === changedAdminName, "admin can update own profile name through RLS");
   state.originalTeacher2 = account.teacher2;
   state.originalStudent2 = account.student2;
   state.teacher2Id = account.teacher2.id;

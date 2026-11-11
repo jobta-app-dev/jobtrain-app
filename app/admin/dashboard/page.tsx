@@ -1,9 +1,8 @@
-import { RoleHome } from "@/components/workspace/role-home";
-import { requireRole } from "@/lib/auth";
+import { AdminDashboard } from "@/components/admin/admin-dashboard";
+import { getAdminDashboardData } from "@/lib/admin-dashboard-data";
 
 export const instant = false;
 
 export default async function AdminDashboardPage() {
-  const profile = await requireRole("admin");
-  return <RoleHome profile={profile} title="Admin Dashboard" />;
+  return <AdminDashboard data={await getAdminDashboardData()} />;
 }

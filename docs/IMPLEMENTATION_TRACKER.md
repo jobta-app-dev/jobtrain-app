@@ -2,7 +2,7 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T05 — mentor review queue, workshop-scoped students and profile. T04 committed as `337e006`.
+**Current focus:** T06 — admin dashboard and profile. T05 committed as `c50efb0`.
 
 **Last updated:** 2026-11-11
 
@@ -116,12 +116,13 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 - **Requirements:** FR-22, FR-30
 - **Depends on:** T02
-- **Status:** Not started
+- **Status:** Done
 - **Acceptance:**
-  - [ ] FR-22 dashboard shows pending teacher approvals, school metrics, attendance chart, and recent activity.
-  - [ ] FR-30 admins can edit their name; email is read-only.
+  - [x] FR-22 dashboard shows pending teacher approvals, school metrics, attendance chart, and recent activity.
+  - [x] FR-30 admins can edit their name; email is read-only.
 - **Verification:** Compare displayed metrics with the underlying records and save profile changes.
-- **Evidence:** Not run.
+- **Evidence (2026-11-11):** Added an admin-only dashboard with active/nondeleted student and workshop counts, pending teacher/review totals, a 14-day school-date attendance chart, and the five latest audit summaries. Attendance rates include only active, nondeleted students. Admins can update their own name; email remains read-only. `verify:admin` passed aggregate/count tests including deleted students, empty schools, and pagination beyond 1,000 rows. Extended `verify:rls` passed the hosted admin self-name update and all student/teacher/mentor/admin, storage, review and profile-boundary checks; it restored the admin name, seeded profile states and temporary fixtures, retaining audit history. `verify:student`, `verify:teacher`, lint, TypeScript, `verify:styles`, `git diff --check`, and `npx next build --webpack` pass. UI/security subagent reviews found no remaining source issues; the UI review confirmed phone and desktop breakpoints against the prototype. The protected dashboard redirected the unsigned local preview to sign-in, so authenticated admin rendering was not visually checked in the browser.
+- **Commit checkpoint:** `feat: add admin dashboard and profile`.
 
 ### T07 — Admin users and teacher approvals
 

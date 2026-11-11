@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { redirect } from "next/navigation";
 import { StudentNav } from "@/components/student/student-nav";
 import { ReviewerProfile } from "@/components/workspace/reviewer-profile";
+import { AdminProfile } from "@/components/workspace/admin-profile";
 import { ProfileForm } from "@/components/workspace/profile-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +20,7 @@ export default async function ProfilePage() {
   if (!profile) redirect("/login");
 
   if ((profile.role === "teacher" || profile.role === "mentor") && profile.status === "active") return <ReviewerProfile role={profile.role} />;
+  if (profile.role === "admin" && profile.status === "active") return <AdminProfile />;
 
   if (profile.role !== "student") {
     return (

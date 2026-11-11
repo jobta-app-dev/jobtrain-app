@@ -18,11 +18,17 @@ const teacherItems = [
   { key: "profile", label: "Profile", href: "/profile", Icon: UserRound },
 ] as const;
 
-export function WorkspaceNav({ name, current, role }: { name: string; current?: string; role: "student" | "teacher" | "mentor" }) {
+const mentorItems = teacherItems.filter((item) => item.key !== "dashboard").map((item) => ({ ...item, href: item.href.replace("/teacher/", "/mentor/") }));
+const adminItems = [
+  { key: "dashboard", label: "Dashboard", href: "/admin/dashboard", Icon: House },
+  { key: "profile", label: "Profile", href: "/profile", Icon: UserRound },
+] as const;
+
+export function WorkspaceNav({ name, current, role }: { name: string; current?: string; role: "student" | "teacher" | "mentor" | "admin" }) {
   const pathname = usePathname();
-  const items = role === "student" ? studentItems : role === "mentor" ? teacherItems.filter((item) => item.key !== "dashboard").map((item) => ({ ...item, href: item.href.replace("/teacher/", "/mentor/") })) : teacherItems;
+  const items = role === "student" ? studentItems : role === "mentor" ? mentorItems : role === "admin" ? adminItems : teacherItems;
   const selected = current ?? items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
-  const roleName = role === "student" ? "Student" : role === "mentor" ? "Workshop Mentor" : "Teacher";
+  const roleName = role === "student" ? "Student" : role === "mentor" ? "Workshop Mentor" : role === "admin" ? "Admin" : "Teacher";
   const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
   return (
@@ -60,7 +66,7 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
       </header>
 
       <nav aria-label={`${roleName} navigation`} className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <div className={`mx-auto grid max-w-md ${role === "teacher" ? "grid-cols-4" : "grid-cols-3"}`}>
+        <div className={`mx-auto grid max-w-md ${role === "teacher" ? "grid-cols-4" : role === "admin" ? "grid-cols-2" : "grid-cols-3"}`}>
           {items.map(({ key, label, href, Icon }) => (
             <Link
               key={key}
