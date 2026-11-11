@@ -569,6 +569,16 @@ export type Database = {
         Args: { p_reason: string; p_report_id: string; p_status: string }
         Returns: undefined
       }
+      prepare_admin_user_provisioning: {
+        Args: {
+          p_class_id: string | null
+          p_email: string
+          p_role: string
+          p_token: string
+          p_workshop_id: string | null
+        }
+        Returns: undefined
+      }
       reject_teacher_registration: {
         Args: { p_teacher_id: string }
         Returns: undefined
@@ -592,6 +602,10 @@ export type Database = {
       }
       submit_teacher_registration: {
         Args: { p_class_ids: string[]; p_code: string }
+        Returns: undefined
+      }
+      cancel_admin_user_provisioning: {
+        Args: { p_email: string; p_token: string }
         Returns: undefined
       }
       validate_teacher_invite: { Args: { p_code: string }; Returns: boolean }

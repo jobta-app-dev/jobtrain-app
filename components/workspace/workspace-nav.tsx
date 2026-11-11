@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, House, UserRound, ListChecks, Users } from "lucide-react";
+import { CalendarDays, House, UserRound, ListChecks, ShieldCheck, Users } from "lucide-react";
 import { Brand } from "@/components/workspace/brand";
 
 const studentItems = [
@@ -21,6 +21,8 @@ const teacherItems = [
 const mentorItems = teacherItems.filter((item) => item.key !== "dashboard").map((item) => ({ ...item, href: item.href.replace("/teacher/", "/mentor/") }));
 const adminItems = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard", Icon: House },
+  { key: "users", label: "Users", href: "/admin/users", Icon: Users },
+  { key: "approvals", label: "Approvals", href: "/admin/approvals", Icon: ShieldCheck },
   { key: "profile", label: "Profile", href: "/profile", Icon: UserRound },
 ] as const;
 
@@ -66,7 +68,7 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
       </header>
 
       <nav aria-label={`${roleName} navigation`} className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <div className={`mx-auto grid max-w-md ${role === "teacher" ? "grid-cols-4" : role === "admin" ? "grid-cols-2" : "grid-cols-3"}`}>
+        <div className={`mx-auto grid max-w-md ${role === "teacher" || role === "admin" ? "grid-cols-4" : "grid-cols-3"}`}>
           {items.map(({ key, label, href, Icon }) => (
             <Link
               key={key}

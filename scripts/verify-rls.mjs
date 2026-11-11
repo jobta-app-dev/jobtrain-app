@@ -464,6 +464,21 @@ const run = async () => {
   await expectFunctionError(teacher2.rpc("review_attendance", { p_attendance_id: attendanceByStudent.get(account.student2.id).id, p_status: "approved", p_note: null }), "second attendance review cannot overwrite decision", "Already reviewed or access denied");
   await unwrap(mentor1.rpc("review_report", { p_report_id: report2.id, p_status: "approved", p_note: null }), "assigned mentor approves report");
 
+  state.inviteCode = await unwrap(admin.rpc("generate_teacher_invite_code"), "admin generates teacher invite code");
+  check(typeof state.inviteCode === "string" && /^[A-Z0-9]{20}$/.test(state.inviteCode), "admin invite generation returns a 20-character code");
+  await expectFunctionError(teacher1.rpc("generate_teacher_invite_code"), "teacher cannot generate an invite code", "Admin access required");
+  const generatedInviteRows = await unwrap(admin.from("invite_codes").select("id").eq("code", state.inviteCode), "verify generated invite is stored");
+  state.inviteCodeId = generatedInviteRows[0]?.id ?? null;
+  check(generatedInviteRows.length === 1, "generated invite code is stored once");
+  const inviteGenerationAudit = await unwrap(
+    admin.from("audit_logs").select("after").eq("actor_id", account.admin.id).eq("action", "admin.generate_teacher_invite").gte("created_at", state.startedAt).order("created_at", { ascending: false }).limit(1),
+    "check invite-generation audit data",
+  );
+  check(inviteGenerationAudit.length === 1 && !JSON.stringify(inviteGenerationAudit[0]).includes(state.inviteCode), "invite code itself is not stored in its audit entry");
+  if (state.inviteCodeId) await unwrap(admin.from("invite_codes").delete().eq("id", state.inviteCodeId).select("id").single(), "remove generated invite fixture");
+  state.inviteCode = null;
+  state.inviteCodeId = null;
+
   const inviteCode = `RLS${randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
   state.inviteCode = inviteCode;
   const invite = await unwrap(admin.from("invite_codes").insert({ code: inviteCode, created_by: account.admin.id }).select("id").single(), "admin inserts invite code");

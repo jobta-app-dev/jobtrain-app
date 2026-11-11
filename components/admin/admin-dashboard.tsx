@@ -1,4 +1,6 @@
-import { Activity, Building2, ClipboardCheck, GraduationCap, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { Activity, ArrowUpRight, Building2, ClipboardCheck, GraduationCap, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatSchoolTimestamp } from "@/lib/dates";
 import { AttendanceChart } from "@/components/admin/attendance-chart";
@@ -8,7 +10,7 @@ type DashboardData = Awaited<ReturnType<typeof import("@/lib/admin-dashboard-dat
 export function AdminDashboard({ data }: { data: DashboardData }) {
   return <>
     <header><h1 className="text-xl font-semibold tracking-display md:text-[26px] lg:text-[30px]">Dashboard</h1><p className="mt-1 text-sm text-muted-foreground">School-wide job training overview.</p></header>
-    <Card className="border-primary/15 bg-primary/[0.035]"><CardContent className="flex items-center gap-3 py-4"><ShieldCheck aria-hidden="true" className="size-5 shrink-0" /><p className="text-sm">Teacher registrations waiting for review: <strong>{data.pendingTeachers}</strong></p></CardContent></Card>
+    <Card className="border-primary/15 bg-primary/[0.035]"><CardContent className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="flex items-center gap-3"><ShieldCheck aria-hidden="true" className="size-5 shrink-0" /><p className="text-sm">Teacher registrations waiting for review: <strong>{data.pendingTeachers}</strong></p></div><Button className="h-10" variant="outline" nativeButton={false} render={<Link href="/admin/approvals" />}>Review approvals<ArrowUpRight aria-hidden="true" /></Button></CardContent></Card>
     <section aria-label="School metrics" className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
       <Metric icon={<GraduationCap aria-hidden="true" />} label="Total students" value={data.studentCount} hint="Active student accounts" />
       <Metric icon={<Building2 aria-hidden="true" />} label="Workshops" value={data.workshopCount} hint="School placements" />

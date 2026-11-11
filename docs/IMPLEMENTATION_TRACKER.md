@@ -2,7 +2,7 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T06 — admin dashboard and profile. T05 committed as `c50efb0`.
+**Current focus:** T07 — admin users and teacher approvals; atomic provisioning implementation and hosted verification. T06 committed as `a0f099e`.
 
 **Last updated:** 2026-11-11
 
@@ -122,19 +122,19 @@ Task status describes the overall task; acceptance checkboxes track partial prog
   - [x] FR-30 admins can edit their name; email is read-only.
 - **Verification:** Compare displayed metrics with the underlying records and save profile changes.
 - **Evidence (2026-11-11):** Added an admin-only dashboard with active/nondeleted student and workshop counts, pending teacher/review totals, a 14-day school-date attendance chart, and the five latest audit summaries. Attendance rates include only active, nondeleted students. Admins can update their own name; email remains read-only. `verify:admin` passed aggregate/count tests including deleted students, empty schools, and pagination beyond 1,000 rows. Extended `verify:rls` passed the hosted admin self-name update and all student/teacher/mentor/admin, storage, review and profile-boundary checks; it restored the admin name, seeded profile states and temporary fixtures, retaining audit history. `verify:student`, `verify:teacher`, lint, TypeScript, `verify:styles`, `git diff --check`, and `npx next build --webpack` pass. UI/security subagent reviews found no remaining source issues; the UI review confirmed phone and desktop breakpoints against the prototype. The protected dashboard redirected the unsigned local preview to sign-in, so authenticated admin rendering was not visually checked in the browser.
-- **Commit checkpoint:** `feat: add admin dashboard and profile`.
+- **Commit:** `a0f099e feat: add admin dashboard and profile`.
 
 ### T07 — Admin users and teacher approvals
 
 - **Requirements:** FR-23, FR-27; confirmed deactivation decision
 - **Depends on:** T02, T06
-- **Status:** Not started
+- **Status:** Done
 - **Acceptance:**
-  - [ ] FR-23 user search/filters, add/edit, confirmed deactivation, and admin-generated reset links work.
-  - [ ] FR-27 invite generation and teacher approve/reject work; approval assigns requested classes.
-  - [ ] Deactivation sets `profiles.deleted = true`, blocks app access, and retains records.
+  - [x] FR-23 user search/filters, add/edit, confirmed deactivation, and admin-generated reset links work.
+  - [x] FR-27 invite generation and teacher approve/reject work; approval assigns requested classes.
+  - [x] Deactivation sets `profiles.deleted = true`, blocks app access, and retains records.
 - **Verification:** Exercise each user lifecycle and approval path; confirm reset links are admin-only and never stored in audit data.
-- **Evidence:** Not run.
+- **Evidence (2026-11-11):** Implemented the approvals and user-management screens, admin-only routes, account lifecycle, and recovery-link flow. Migration `20261111065205_atomic_admin_user_provisioning` is applied to Job Train App - Dev. Atomic Auth-trigger provisioning uses a five-minute service-only marker; the API clears the marker from Auth metadata before success. `verify:admin-api` passed creation for all four roles, correct placement, admin-only access, profile/email edits, one-time recovery, token-free audit data, and deactivation. `verify:rls` passed after migration for student, assigned/unassigned teacher and mentor, and admin data/storage boundaries; pending/rejected teacher gates; invite generation/denial; teacher approval/rejection; and audit events. Both verifiers cleaned up temporary users/records and restored seeded profile states; audit entries were retained. `verify:admin-users`, lint, TypeScript, webpack production build, compiled styles, and diff checks pass. Security subagent review found no remaining issue. The UI source/layout review findings were fixed and the authenticated Users screen returned expected content in the API browser check; a screenshot of the authenticated screen was not captured.
 
 ### T08 — Admin academic setup
 
