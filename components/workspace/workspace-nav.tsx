@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, House, UserRound, ListChecks, ShieldCheck, Users } from "lucide-react";
+import { BookOpen, CalendarDays, House, UserRound, ListChecks, ShieldCheck, Users } from "lucide-react";
 import { Brand } from "@/components/workspace/brand";
 
 const studentItems = [
@@ -22,14 +22,22 @@ const mentorItems = teacherItems.filter((item) => item.key !== "dashboard").map(
 const adminItems = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard", Icon: House },
   { key: "users", label: "Users", href: "/admin/users", Icon: Users },
+  { key: "classes", label: "Majors & Classes", href: "/admin/classes", Icon: BookOpen },
   { key: "approvals", label: "Approvals", href: "/admin/approvals", Icon: ShieldCheck },
   { key: "profile", label: "Profile", href: "/profile", Icon: UserRound },
+] as const;
+const adminMobileItems = [
+  adminItems[0], adminItems[1], { ...adminItems[2], key: "setup", label: "Setup" }, adminItems[3], adminItems[4],
 ] as const;
 
 export function WorkspaceNav({ name, current, role }: { name: string; current?: string; role: "student" | "teacher" | "mentor" | "admin" }) {
   const pathname = usePathname();
   const items = role === "student" ? studentItems : role === "mentor" ? mentorItems : role === "admin" ? adminItems : teacherItems;
+  const mobileItems = role === "admin" ? adminMobileItems : items;
   const selected = current ?? items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
+  const mobileSelected = role === "admin" && pathname === "/admin/classes"
+    ? "setup"
+    : selected;
   const roleName = role === "student" ? "Student" : role === "mentor" ? "Workshop Mentor" : role === "admin" ? "Admin" : "Teacher";
   const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
@@ -39,7 +47,7 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
         <Link className="mb-[26px] flex px-2.5" href={items[0].href}>
           <Brand />
         </Link>
-        <p className="mb-2 px-2.5 text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">{role === "student" ? "My training" : "Workspace"}</p>
+        <p className="mb-2 px-2.5 text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">{role === "student" ? "My training" : role === "admin" ? "Administration" : "Workspace"}</p>
         <nav aria-label={`${roleName} navigation`} className="grid gap-1">
           {items.map(({ key, label, href, Icon }) => (
             <Link
@@ -68,12 +76,12 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
       </header>
 
       <nav aria-label={`${roleName} navigation`} className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <div className={`mx-auto grid max-w-md ${role === "teacher" || role === "admin" ? "grid-cols-4" : "grid-cols-3"}`}>
-          {items.map(({ key, label, href, Icon }) => (
+        <div className={`mx-auto grid max-w-md ${role === "admin" ? "grid-cols-5" : role === "teacher" ? "grid-cols-4" : "grid-cols-3"}`}>
+          {mobileItems.map(({ key, label, href, Icon }) => (
             <Link
               key={key}
-              aria-current={selected === key ? "page" : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-[11px] ${selected === key ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+              aria-current={mobileSelected === key ? "page" : undefined}
+              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-[11px] ${mobileSelected === key ? "font-semibold text-foreground" : "text-muted-foreground"}`}
               href={href}
             >
               <Icon aria-hidden="true" className="size-[19px]" strokeWidth={1.8} />

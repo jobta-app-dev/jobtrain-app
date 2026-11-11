@@ -593,7 +593,7 @@ export type Database = {
       }
       save_class_with_teachers: {
         Args: {
-          p_class_id: string
+          p_class_id: string | null
           p_major_id: string
           p_name: string
           p_teacher_ids: string[]
