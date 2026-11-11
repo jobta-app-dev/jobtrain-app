@@ -24,6 +24,9 @@ assert.equal(url.searchParams.get("date"), filters.date);
 assert.equal(url.searchParams.get("status"), filters.status);
 assert.equal(url.searchParams.get("page"), "3");
 assert.equal(url.searchParams.has("item"), false);
+const mentorUrl = new URL(reviews.queueHref(filters, {}, "mentor"), "http://localhost");
+assert.equal(mentorUrl.pathname, "/mentor/queue");
+assert.equal(mentorUrl.searchParams.has("date"), false);
 console.log("PASS review keys, strict dates, filter defaults and pagination preserve search/status/date");
 
 let writes = [];
@@ -47,7 +50,7 @@ const client = {
     return { error: null };
   },
 };
-const actions = load("app/teacher/actions.ts", { "next/cache": { revalidatePath: () => refreshes++ }, "@/lib/teacher-data": { getTeacherContext: async () => ({ supabase: client }) }, "@/lib/reviews": reviews });
+const actions = load("app/teacher/actions.ts", { "next/cache": { revalidatePath: () => refreshes++ }, "@/lib/reviewer-data": { getReviewActor: async () => ({ supabase: client }) }, "@/lib/reviews": reviews });
 records.set(ids[0], { status: "pending", reviewed_by: null });
 assert.equal((await actions.reviewRecordAction(`report:${ids[0]}`, "rejected", " ")).ok, false);
 assert.equal(writes.length, 0);
@@ -75,6 +78,7 @@ assert.ok(refreshes > 0);
 console.log("PASS rejection notes, assigned-item checks, competing decisions, bulk deduplication/skips/failures and refreshes");
 
 const requestedRanges = [];
+const queueConditions = [];
 const dataClient = {
   rpc: async () => ({ data: [], error: null }),
   from(table) {
@@ -88,7 +92,7 @@ const dataClient = {
       then(resolve, reject) {
         let rows = table === "profiles" ? [{ id: "student", name: "Assigned Student", class_id: null, workshop_id: null }] : table === "review_queue" ? [{ id: ids[0], student_id: "student", kind: "attendance", date: "2026-11-07", created_at: "2026-11-07T01:00:00Z", status: "pending" }] : [];
         rows = rows.filter((row) => conditions.every(([key, value]) => Array.isArray(value) ? value.includes(row[key]) : ["role", "deleted"].includes(key) || row[key] === value));
-        if (table === "review_queue") requestedRanges.push([from, to]);
+        if (table === "review_queue") { requestedRanges.push([from, to]); queueConditions.push([...conditions]); }
         const result = from > rows.length ? { data: null, error: { code: "PGRST103" }, count: null } : { data: rows.slice(from, to + 1), error: null, count: rows.length };
         return Promise.resolve(result).then(resolve, reject);
       },
@@ -96,20 +100,37 @@ const dataClient = {
     return query;
   },
 };
-const teacherData = load("lib/teacher-data.ts", {
-  react: { cache: (fn) => fn }, "@/lib/auth": { requireRole: async () => ({ id: "teacher" }) },
+let actorProfile = { id: "mentor", role: "mentor", status: "active", deleted: false };
+const requestedRoles = [];
+const teacherData = load("lib/reviewer-data.ts", {
+  react: { cache: (fn) => fn }, "@/lib/auth": { requireRole: async (role) => { requestedRoles.push(role); return { id: role }; }, getCurrentProfile: async () => actorProfile },
   "@/lib/supabase/server": { createClient: async () => dataClient },
   "@/lib/supabase/report-attachments": { withSignedUrls: async (_client, rows) => rows },
   "@/lib/dates": { schoolDate: () => "2026-11-07" }, "@/lib/reviews": reviews,
 });
-const beyondLast = await teacherData.getTeacherQueue(reviews.parseQueueFilters({ page: "9999" }));
+const beyondLast = await teacherData.getReviewQueue(reviews.parseQueueFilters({ page: "9999" }));
 assert.equal(beyondLast.filters.page, 1);
 assert.equal(beyondLast.records.length, 1);
 assert.deepEqual(requestedRanges, [[249950, 249974], [0, 24]]);
-const noMatch = await teacherData.getTeacherQueue(reviews.parseQueueFilters({ q: "Unknown student" }));
+const noMatch = await teacherData.getReviewQueue(reviews.parseQueueFilters({ q: "Unknown student" }));
 assert.equal(noMatch.total, 0);
 assert.equal(noMatch.selected, null);
 console.log("PASS out-of-range queue pages recover from PostgREST 416; unmatched student search stays empty");
+const mentorQueue = await teacherData.getReviewQueue(reviews.parseQueueFilters({ date: "2026-11-07" }), "mentor");
+assert.equal(mentorQueue.filters.date, "");
+assert.equal(requestedRoles.at(-1), "mentor");
+assert.equal(queueConditions.at(-1).some(([key]) => key === "date"), false);
+assert.equal((await teacherData.getReviewActor()).profile.role, "mentor");
+for (const invalid of [
+  { id: "mentor", role: "mentor", status: "pending", deleted: false },
+  { id: "mentor", role: "mentor", status: "active", deleted: true },
+  { id: "student", role: "student", status: "active", deleted: false },
+]) {
+  actorProfile = invalid;
+  await assert.rejects(teacherData.getReviewActor(), /active reviewer account is required/);
+}
+actorProfile = { id: "mentor", role: "mentor", status: "active", deleted: false };
+console.log("PASS mentor queue ignores date filters and review actions require an active teacher or mentor");
 
 // Run the real client handlers with delayed actions and a changing current route.
 const element = (type, props) => ({ type, props });
@@ -129,11 +150,12 @@ function findElement(node, predicate) {
   }
   return null;
 }
-const startingFilters = reviews.parseQueueFilters({ status: "all", item: `report:${ids[0]}` });
-const startingUrl = reviews.queueHref(startingFilters);
-const destinations = [startingUrl, "/teacher/students", "/teacher/queue?status=rejected&q=New+search&date=2026-11-06", "/teacher/queue?status=all&page=2", `/teacher/queue?status=all&item=report:${ids[1]}`];
-for (const kind of ["bulk", "single", "conflict"]) {
-  for (const destination of destinations) {
+for (const role of ["teacher", "mentor"]) {
+  const startingFilters = reviews.parseQueueFilters({ status: "all", item: `report:${ids[0]}` });
+  const startingUrl = reviews.queueHref(startingFilters, {}, role);
+  const destinations = [startingUrl, `/${role}/students`, `/${role}/queue?status=rejected&q=New+search&date=2026-11-06`, `/${role}/queue?status=all&page=2`, `/${role}/queue?status=all&item=report:${ids[1]}`];
+  for (const kind of ["bulk", "single", "conflict"]) {
+    for (const destination of destinations) {
     let currentRoute = startingUrl;
     let completeAction;
     let pendingHandler;
@@ -154,7 +176,7 @@ for (const kind of ["bulk", "single", "conflict"]) {
     const { ReviewActions } = load("components/teacher/review-actions.tsx", dependencies);
     const { QueueWorkspace } = load("components/teacher/queue-workspace.tsx", { ...dependencies, "@/components/teacher/review-actions": { ReviewActions } });
     const record = { key: `report:${ids[0]}`, kind: "report", status: "pending", studentName: "Student", date: "2026-11-07" };
-    const tree = QueueWorkspace({ records: [record], selected: record, attachments: [], reviewerName: "Staff", total: 1, pages: 1, filters: startingFilters });
+    const tree = QueueWorkspace({ records: [record], selected: record, attachments: [], reviewerName: "Staff", total: 1, pages: 1, filters: startingFilters, role });
     let button;
     if (kind === "bulk") button = findElement(tree, (node) => node.type === "Button" && typeof node.props.onClick === "function");
     else {
@@ -172,7 +194,8 @@ for (const kind of ["bulk", "single", "conflict"]) {
     currentRoute = startingUrl;
     const dialog = findElement(tree, (node) => node.type === "Dialog");
     dialog.props.onOpenChange(false);
-    assert.equal(currentRoute, reviews.queueHref(startingFilters, { item: "" }), "explicit dialog dismissal still works");
+    assert.equal(currentRoute, reviews.queueHref(startingFilters, { item: "" }, role), "explicit dialog dismissal still works");
+    }
   }
 }
-console.log("PASS delayed single/bulk/conflicting reviews preserve current routes, filters, pages and selected items; explicit close still works");
+console.log("PASS delayed teacher/mentor reviews preserve current routes, filters, pages and selected items; explicit close still works");

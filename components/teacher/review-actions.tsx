@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { QueueRecord } from "@/lib/teacher-data";
+import type { QueueRecord } from "@/lib/reviewer-data";
 
 export function ReviewActions({ record }: { record: Pick<QueueRecord, "key" | "kind" | "status" | "studentName"> }) {
   const [open, setOpen] = useState(false);

@@ -123,6 +123,8 @@ assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, false)
 profile.status = "rejected";
 assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, false);
 profile.status = "active";
+profile.role = "mentor";
+assert.equal((await profileActions.updateOwnProfile({}, profileData)).ok, true);
 profile.role = "student";
-assert.equal(nameUpdates.length, 2);
-console.log("PASS active teacher can edit own name; pending/rejected teachers cannot");
+assert.equal(nameUpdates.length, 3);
+console.log("PASS active teacher and mentor can edit own names; pending/rejected teachers cannot");

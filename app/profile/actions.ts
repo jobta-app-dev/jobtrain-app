@@ -21,8 +21,8 @@ export async function updateOwnProfile(_state: ActionState, formData: FormData):
     .select("*")
     .eq("id", user.id)
     .maybeSingle();
-  if (profileError || !profile || !["student", "teacher"].includes(profile.role) || profile.status !== "active" || profile.deleted) {
-    return { ok: false, message: "An active student or teacher account is required." };
+  if (profileError || !profile || !["student", "teacher", "mentor"].includes(profile.role) || profile.status !== "active" || profile.deleted) {
+    return { ok: false, message: "An active student or reviewer account is required." };
   }
 
   const name = String(formData.get("name") ?? "").trim();

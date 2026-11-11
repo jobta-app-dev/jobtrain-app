@@ -30,16 +30,16 @@ export function parseQueueFilters(params: SearchParams): QueueFilters {
   };
 }
 
-export function queueHref(filters: QueueFilters, changes: Partial<QueueFilters> = {}) {
+export function queueHref(filters: QueueFilters, changes: Partial<QueueFilters> = {}, role: "teacher" | "mentor" = "teacher") {
   const values = { ...filters, ...changes };
   const params = new URLSearchParams();
   if (values.type !== "all") params.set("type", values.type);
   params.set("status", values.status);
   if (values.q) params.set("q", values.q);
-  if (values.date) params.set("date", values.date);
+  if (role === "teacher" && values.date) params.set("date", values.date);
   if (values.page > 1) params.set("page", String(values.page));
   if (values.item) params.set("item", values.item);
-  return `/teacher/queue?${params}`;
+  return `/${role}/queue?${params}`;
 }
 
 export function reviewKey(kind: ReviewKind, id: string) { return `${kind}:${id}`; }

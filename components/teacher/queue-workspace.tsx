@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { queueHref, type QueueFilters } from "@/lib/reviews";
 import { formatSchoolDate, formatSchoolTimestamp } from "@/lib/dates";
-import type { QueueRecord } from "@/lib/teacher-data";
+import type { QueueRecord } from "@/lib/reviewer-data";
 
 function subscribeToScreen(callback: () => void) {
   const query = window.matchMedia("(max-width: 1023px)");
@@ -39,14 +39,14 @@ function ReviewDetail({ record, attachments, reviewerName }: { record: QueueReco
   </div>;
 }
 
-export function QueueWorkspace({ records, selected, attachments, reviewerName, total, pages, filters }: { records: QueueRecord[]; selected: QueueRecord | null; attachments: AttachmentLink[]; reviewerName: string; total: number; pages: number; filters: QueueFilters }) {
+export function QueueWorkspace({ records, selected, attachments, reviewerName, total, pages, filters, role = "teacher" }: { records: QueueRecord[]; selected: QueueRecord | null; attachments: AttachmentLink[]; reviewerName: string; total: number; pages: number; filters: QueueFilters; role?: "teacher" | "mentor" }) {
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const mobile = useSyncExternalStore(subscribeToScreen, mobileSnapshot, serverSnapshot);
   const pendingKeys = records.filter((record) => record.status === "pending").map((record) => record.key);
   const selectedKeys = pendingKeys.filter((key) => checked.has(key));
-  const closeDetail = () => router.replace(queueHref(filters, { item: "" }), { scroll: false });
+  const closeDetail = () => router.replace(queueHref(filters, { item: "" }, role), { scroll: false });
   const toggle = (key: string, value: boolean) => setChecked((previous) => { const next = new Set(previous); if (value) next.add(key); else next.delete(key); return next; });
   const approveSelected = () => startTransition(async () => {
     try {
@@ -64,13 +64,13 @@ export function QueueWorkspace({ records, selected, attachments, reviewerName, t
         <CardContent className="grid gap-3">
           <div className="grid max-h-[65vh] gap-2 overflow-y-auto lg:max-h-[calc(100svh-330px)]">
             {records.map((record) => <div className={`relative grid gap-2 rounded-md border p-3 ${selected?.key === record.key ? "border-primary/60 bg-primary/[0.04]" : ""}`} key={record.key}>
-              <Link className="min-w-0 rounded-md outline-offset-4 focus-visible:outline-2" href={queueHref(filters, { item: record.key })} scroll={false}><QueueRecordCard record={record} /></Link>
+              <Link className="min-w-0 rounded-md outline-offset-4 focus-visible:outline-2" href={queueHref(filters, { item: record.key }, role)} scroll={false}><QueueRecordCard record={record} /></Link>
               <label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground"><Checkbox aria-label={`Select ${record.studentName} ${record.kind} ${record.date}`} disabled={pending || record.status !== "pending"} checked={record.status === "pending" && checked.has(record.key)} onCheckedChange={(value) => toggle(record.key, value === true)} />{record.status === "pending" ? "Select for bulk approval" : "Already reviewed"}</label>
             </div>)}
           </div>
           {!records.length && <div className="grid justify-items-center gap-2 py-8 text-center"><ListChecks className="size-8 text-muted-foreground" aria-hidden="true" /><p className="font-semibold">All caught up</p><p className="text-sm text-muted-foreground">There are no items matching these filters.</p></div>}
           {selectedKeys.length > 0 && <Button className="h-11 w-full" onClick={approveSelected} disabled={pending}><Check aria-hidden="true" />{pending ? "Approving…" : `Approve ${selectedKeys.length} selected`}</Button>}
-          {pages > 1 && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><Button variant="outline" size="sm" className="h-11" disabled={filters.page <= 1} nativeButton={false} render={<Link href={queueHref(filters, { page: filters.page - 1, item: "" })} />}>Previous</Button><span className="text-xs text-muted-foreground">Page {filters.page} of {pages}</span><Button variant="outline" size="sm" className="h-11" disabled={filters.page >= pages} nativeButton={false} render={<Link href={queueHref(filters, { page: filters.page + 1, item: "" })} />}>Next</Button></div>}
+          {pages > 1 && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"><Button variant="outline" size="sm" className="h-11" disabled={filters.page <= 1} nativeButton={false} render={<Link href={queueHref(filters, { page: filters.page - 1, item: "" }, role)} />}>Previous</Button><span className="text-xs text-muted-foreground">Page {filters.page} of {pages}</span><Button variant="outline" size="sm" className="h-11" disabled={filters.page >= pages} nativeButton={false} render={<Link href={queueHref(filters, { page: filters.page + 1, item: "" }, role)} />}>Next</Button></div>}
         </CardContent>
       </Card>
       <Card className="hidden lg:flex"><CardContent>{detail ?? <div className="grid justify-items-center gap-2 py-12 text-center"><ListChecks aria-hidden="true" className="size-8 text-muted-foreground" /><p className="font-semibold">Select a review item</p><p className="text-sm text-muted-foreground">Choose attendance or a report to inspect it.</p></div>}</CardContent></Card>

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { requireRole } from "@/lib/auth";
+import { getCurrentProfile, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { withSignedUrls } from "@/lib/supabase/report-attachments";
 import { schoolDate } from "@/lib/dates";
@@ -13,7 +13,13 @@ export type QueueRecord = {
   body: string; checkInAt: string | null; reviewedBy: string | null; reviewedAt: string | null; reviewNote: string | null;
 };
 
-export const getTeacherContext = cache(async () => ({ profile: await requireRole("teacher"), supabase: await createClient() }));
+export type ReviewerRole = "teacher" | "mentor";
+export const getReviewerContext = cache(async (role: ReviewerRole = "teacher") => ({ profile: await requireRole(role), supabase: await createClient() }));
+export const getReviewActor = cache(async () => {
+  const profile = await getCurrentProfile();
+  if (!profile || profile.deleted || profile.status !== "active" || (profile.role !== "teacher" && profile.role !== "mentor")) throw new Error("An active reviewer account is required.");
+  return { profile, supabase: await createClient() };
+});
 
 async function readRows<T>(load: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>, label: string) {
   const rows: T[] = [];
@@ -25,11 +31,11 @@ async function readRows<T>(load: (from: number, to: number) => PromiseLike<{ dat
   }
 }
 
-export const getTeacherRoster = cache(async () => {
-  const { supabase, profile } = await getTeacherContext();
+export const getReviewerRoster = cache(async (role: ReviewerRole = "teacher") => {
+  const { supabase, profile } = await getReviewerContext(role);
   const [profiles, assignments, allClasses, majors, workshops, totals, staffResult] = await Promise.all([
     readRows((from, to) => supabase.from("profiles").select("id, name, email, status, class_id, workshop_id").eq("role", "student").eq("deleted", false).order("id").range(from, to), "assigned students"),
-    readRows((from, to) => supabase.from("class_teachers").select("class_id").eq("teacher_id", profile.id).order("id").range(from, to), "class assignments"),
+    role === "teacher" ? readRows((from, to) => supabase.from("class_teachers").select("class_id").eq("teacher_id", profile.id).order("id").range(from, to), "class assignments") : [],
     readRows((from, to) => supabase.from("classes").select("id, name, major_id").order("id").range(from, to), "classes"),
     readRows((from, to) => supabase.from("majors").select("id, name").order("id").range(from, to), "majors"),
     readRows((from, to) => supabase.from("workshops").select("id, name, mentor_id").order("id").range(from, to), "workshops"),
@@ -51,16 +57,16 @@ export const getTeacherRoster = cache(async () => {
       attendanceTotal: total?.attendance_total ?? 0, attendanceApproved: total?.attendance_approved ?? 0,
       reportTotal: total?.report_total ?? 0, reportApproved: total?.report_approved ?? 0, lastActivity: total?.last_activity ?? null };
   });
-  const assignedIds = new Set(assignments.map((item) => item.class_id));
+  const assignedIds = new Set(role === "teacher" ? assignments.map((item) => item.class_id) : profiles.map((item) => item.class_id));
   return { students, staff,
     classes: allClasses.filter((item) => assignedIds.has(item.id)).map((item) => ({ ...item, majorName: majorNames.get(item.major_id) ?? "Not assigned", studentCount: students.filter((student) => student.class_id === item.id).length })),
     majors: majors.filter((major) => allClasses.some((item) => assignedIds.has(item.id) && item.major_id === major.id)),
     workshops: workshops.filter((workshop) => students.some((student) => student.workshop_id === workshop.id)) };
 });
 
-export type TeacherStudent = Awaited<ReturnType<typeof getTeacherRoster>>["students"][number];
+export type ReviewerStudent = Awaited<ReturnType<typeof getReviewerRoster>>["students"][number];
 
-function toQueueRecord(row: QueueRow, students: TeacherStudent[]): QueueRecord {
+function toQueueRecord(row: QueueRow, students: ReviewerStudent[]): QueueRecord {
   if (!row.id || !row.student_id || !row.date || !row.created_at || !row.status || (row.kind !== "attendance" && row.kind !== "report")) throw new Error("A review record could not be loaded.");
   const student = students.find((person) => person.id === row.student_id);
   return { id: row.id, key: reviewKey(row.kind, row.id), kind: row.kind, studentId: row.student_id, date: row.date, status: row.status, createdAt: row.created_at,
@@ -69,7 +75,7 @@ function toQueueRecord(row: QueueRow, students: TeacherStudent[]): QueueRecord {
 }
 
 export async function getTeacherDashboard() {
-  const [{ supabase }, roster] = await Promise.all([getTeacherContext(), getTeacherRoster()]);
+  const [{ supabase }, roster] = await Promise.all([getReviewerContext(), getReviewerRoster()]);
   const [attendance, reports, today, recent] = await Promise.all([
     supabase.from("review_queue").select("id", { count: "exact", head: true }).eq("kind", "attendance").eq("status", "pending"),
     supabase.from("review_queue").select("id", { count: "exact", head: true }).eq("kind", "report").eq("status", "pending"),
@@ -81,8 +87,9 @@ export async function getTeacherDashboard() {
     recent: (recent.data ?? []).map((row) => toQueueRecord(row, roster.students)) };
 }
 
-export async function getTeacherQueue(filters: QueueFilters) {
-  const [{ supabase }, roster] = await Promise.all([getTeacherContext(), getTeacherRoster()]);
+export async function getReviewQueue(filters: QueueFilters, role: ReviewerRole = "teacher") {
+  if (role === "mentor") filters = { ...filters, date: "" };
+  const [{ supabase }, roster] = await Promise.all([getReviewerContext(role), getReviewerRoster(role)]);
   const matchingIds = roster.students.filter((student) => student.name.toLowerCase().includes(filters.q.toLowerCase())).map((student) => student.id);
   const buildQuery = () => {
     let query = supabase.from("review_queue").select("*", { count: "exact" });
@@ -123,8 +130,8 @@ export async function getTeacherQueue(filters: QueueFilters) {
   return { records, selected, attachments, reviewerName: selected?.reviewedBy ? roster.staff.get(selected.reviewedBy) ?? "Assigned staff" : "Not reviewed yet", total, pages, filters: { ...filters, page } };
 }
 
-export async function getTeacherStudentReports(studentId: string) {
-  const { supabase } = await getTeacherContext();
+export async function getStudentReports(studentId: string, role: ReviewerRole = "teacher") {
+  const { supabase } = await getReviewerContext(role);
   const { data, error } = await supabase.from("review_queue").select("*").eq("student_id", studentId).eq("kind", "report").order("date", { ascending: false }).limit(5);
   if (error) throw new Error("Could not load recent student reports.");
   return data ?? [];

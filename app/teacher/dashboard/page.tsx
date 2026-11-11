@@ -4,13 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QueueRecordCard } from "@/components/teacher/queue-record-card";
 import { ReviewActions } from "@/components/teacher/review-actions";
-import { getTeacherContext, getTeacherDashboard } from "@/lib/teacher-data";
+import { getReviewerContext, getTeacherDashboard } from "@/lib/reviewer-data";
 import { queueHref, parseQueueFilters } from "@/lib/reviews";
 
 export const instant = false;
 
 export default async function TeacherDashboardPage() {
-  const [{ profile }, data] = await Promise.all([getTeacherContext(), getTeacherDashboard()]);
+  const [{ profile }, data] = await Promise.all([getReviewerContext(), getTeacherDashboard()]);
   const stats = [["Pending attendance", data.pendingAttendance, "Across your assigned classes"], ["Pending reports", data.pendingReports, "Ready for review"], ["Checked in today", data.checkedInToday, "Your students’ attendance"], ["Assigned students", data.studentCount, "Across your classes"]] as const;
   return <>
     <header><h1 className="text-xl font-semibold leading-tight tracking-display md:text-[26px] lg:text-[30px]">Hi, {profile.name.split(/\s+/)[0]}</h1><p className="mt-1 text-muted-foreground">Here is what needs your attention today.</p></header>

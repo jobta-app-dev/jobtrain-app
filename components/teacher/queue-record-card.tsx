@@ -1,7 +1,7 @@
 import { Clock3, FileText } from "lucide-react";
 import { StatusBadge } from "@/components/student/status-badge";
 import { formatSchoolDate, formatSchoolTimestamp } from "@/lib/dates";
-import type { QueueRecord } from "@/lib/teacher-data";
+import type { QueueRecord } from "@/lib/reviewer-data";
 
 export function QueueRecordCard({ record }: { record: QueueRecord }) {
   const Icon = record.kind === "attendance" ? Clock3 : FileText;

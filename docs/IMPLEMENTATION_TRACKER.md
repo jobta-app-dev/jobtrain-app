@@ -2,9 +2,9 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T04 verified and ready for its local commit; T05 mentor workspace is next.
+**Current focus:** T05 — mentor review queue, workshop-scoped students and profile. T04 committed as `337e006`.
 
-**Last updated:** 2026-11-07
+**Last updated:** 2026-11-11
 
 **Statuses:** `Not started` · `In progress` · `Blocked` · `Done`
 
@@ -103,13 +103,14 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 - **Requirements:** FR-19–FR-21
 - **Depends on:** T03
-- **Status:** Not started
+- **Status:** Done
 - **Acceptance:**
-  - [ ] FR-19 mentor review queue is limited to the mentor’s workshop and has no date filter.
-  - [ ] FR-20 My Students and read-only student details are limited to the mentor’s workshop.
-  - [ ] FR-21 mentors can edit their name; email is read-only.
+  - [x] FR-19 mentor review queue is limited to the mentor’s workshop and has no date filter.
+  - [x] FR-20 My Students and read-only student details are limited to the mentor’s workshop.
+  - [x] FR-21 mentors can edit their name; email is read-only.
 - **Verification:** Confirm that a mentor cannot view or review students assigned to another workshop.
-- **Evidence:** Not run.
+- **Evidence (2026-11-11):** Shared the teacher review queue and student list/detail with mentor-specific routes, navigation, and profile. Mentor server reads require an active mentor profile, remove date filters before querying, and remain subject to workshop-scoped RLS; review actions derive the signed-in reviewer role. Mentor names are editable while email and teacher-only class assignments remain read-only/hidden. `npm run verify:rls` passed assigned and unassigned mentor checks for profiles, attendance, reports, queue/totals views, storage, and review functions; fixtures and seeded states were restored. `npm run verify:teacher` covers mentor date stripping, active-role gating, and route-preserving review completion; `npm run verify:student` covers mentor name-only profile updates. Lint, TypeScript, and `npx next build --webpack` pass. Subagent security and UI reviews found no actionable findings. The shared queue was visually checked at 1280px and 390px; the phone detail Dialog matches the prototype layout and has no visible overflow. The browser’s existing teacher session correctly redirected protected mentor URLs, so a separate authenticated mentor browser pass was not run.
+- **Commit:** `feat: add workshop mentor workspace`.
 
 ### T06 — Admin dashboard and profile
 
@@ -174,5 +175,5 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 ## Checkpoints
 
 - **Foundation:** T00–T02 complete; project setup, database access rules, and authentication are in place.
-- **Core workflows:** T03 is complete; teacher workspace (T04) is complete and mentor workspace (T05) has not started.
+- **Core workflows:** T03 student, T04 teacher, and T05 workshop mentor workspaces are complete.
 - **Admin and launch:** T06–T10 have not started.
