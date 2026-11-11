@@ -2,7 +2,7 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T08c complete; next is T09 — Admin review, logs, and audit trail.
+**Current focus:** T09b — Admin Logs: search, filters, pagination, before/after details, and CSV export.
 
 **Last updated:** 2026-11-11
 
@@ -161,13 +161,17 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 - **Requirements:** FR-28, FR-29, FR-31
 - **Depends on:** T04–T08
-- **Status:** Not started
+- **Status:** In progress
 - **Acceptance:**
-  - [ ] FR-28 admins can filter school-wide submissions and override status with a reason.
+  - [x] FR-28 admins can filter school-wide submissions and override status with a reason.
   - [ ] FR-29 logs support search/filter/pagination, before/after details, and CSV export.
   - [ ] FR-31 important actions create audit entries with actor, action, target, timestamp, and before/after values.
 - **Verification:** Override a record, inspect the corresponding audit entry, exercise filters/pagination, and compare exported CSV contents.
-- **Evidence:** Not run.
+- **Implementation checkpoints:**
+  - [x] T09a Attendance and Reports: school-wide filters, details, and reason-required status overrides.
+  - [ ] T09b Logs: search, filters, pagination, before/after details, and CSV export.
+  - [ ] T09c Audit coverage and role checks: important action entries, admin access, and non-admin denial.
+- **Evidence (T09a, 2026-11-11):** Added school-wide Attendance and Reports tabs with student, date, class, workshop, and status filters, 25-row pagination, record detail dialogs, reviewer notes, signed private attachment previews, and admin status overrides that require a reason. Three migrations add an admin-only `SECURITY INVOKER` filter RPC with an empty search path; the function applies RLS, filters and sorts in Postgres, and avoids large student-ID URLs. `npm run verify:admin-reviews` passed admin filtering/pagination, teacher/student/mentor denial, reason validation, override actor/status/note, and before/after audit checks; fixtures were removed. Browser checks passed Clear with draft and applied filters, back/forward filter restoration, Attendance and Reports results, report details/attachment, and desktop/phone layouts. Security and UI subagent reviews found no remaining issues. Lint, TypeScript, `npx next build --webpack`, `verify:styles`, and `git diff --check` pass.
 
 ### T10 — Cross-cutting quality and go-live readiness
 

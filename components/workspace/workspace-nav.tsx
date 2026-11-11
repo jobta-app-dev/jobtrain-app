@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Building2, CalendarDays, House, UserRound, ListChecks, ShieldCheck, Users } from "lucide-react";
+import { Activity, BookOpen, Building2, CalendarDays, House, UserRound, ListChecks, ShieldCheck, Users } from "lucide-react";
 import { Brand } from "@/components/workspace/brand";
 
 const studentItems = [
@@ -26,10 +26,11 @@ const adminItems = [
   { key: "workshops", label: "Workshops", href: "/admin/workshops", Icon: Building2 },
   { key: "periods", label: "Training Period", href: "/admin/periods", Icon: CalendarDays },
   { key: "approvals", label: "Approvals", href: "/admin/approvals", Icon: ShieldCheck },
+  { key: "reviews", label: "Attendance and Reports", href: "/admin/attendance-reports", Icon: Activity },
   { key: "profile", label: "Profile", href: "/profile", Icon: UserRound },
 ] as const;
 const adminMobileItems = [
-  adminItems[0], adminItems[1], { ...adminItems[2], key: "setup", label: "Setup" }, adminItems[5], adminItems[6],
+  adminItems[0], adminItems[1], { ...adminItems[2], key: "setup", label: "Setup" }, { ...adminItems[6], key: "reviews", label: "Review" }, adminItems[5], adminItems[7],
 ] as const;
 
 export function WorkspaceNav({ name, current, role }: { name: string; current?: string; role: "student" | "teacher" | "mentor" | "admin" }) {
@@ -39,7 +40,9 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
   const selected = current ?? items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
   const mobileSelected = role === "admin" && (pathname === "/admin/classes" || pathname.startsWith("/admin/workshops") || pathname.startsWith("/admin/periods"))
     ? "setup"
-    : selected;
+    : role === "admin" && pathname.startsWith("/admin/attendance-reports")
+      ? "reviews"
+      : selected;
   const roleName = role === "student" ? "Student" : role === "mentor" ? "Workshop Mentor" : role === "admin" ? "Admin" : "Teacher";
   const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
@@ -78,7 +81,7 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
       </header>
 
       <nav aria-label={`${roleName} navigation`} className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <div className={`mx-auto grid max-w-md ${role === "admin" ? "grid-cols-5" : role === "teacher" ? "grid-cols-4" : "grid-cols-3"}`}>
+        <div className={`mx-auto grid max-w-md ${role === "admin" ? "grid-cols-6" : role === "teacher" ? "grid-cols-4" : "grid-cols-3"}`}>
           {mobileItems.map(({ key, label, href, Icon }) => (
             <Link
               key={key}

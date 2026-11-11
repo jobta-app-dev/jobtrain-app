@@ -610,6 +610,30 @@ export type Database = {
         Returns: undefined
       }
       validate_teacher_invite: { Args: { p_code: string }; Returns: boolean }
+      filter_admin_review_queue: {
+        Args: {
+          p_class_id: string | null
+          p_date: string | null
+          p_kind: string
+          p_status: string | null
+          p_student_name: string | null
+          p_workshop_id: string | null
+        }
+        Returns: {
+          body: string | null
+          check_in_at: string | null
+          created_at: string | null
+          date: string | null
+          id: string | null
+          kind: string | null
+          period_id: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string | null
+          student_id: string | null
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
