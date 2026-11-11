@@ -9,6 +9,7 @@
     "lint": "eslint",
     "seed:dev": "node --env-file=.env.local scripts/seed-dev-users.mjs",
     "verify:rls": "node --env-file=.env.local scripts/verify-rls.mjs",
+    "verify:workshops": "node --env-file=.env.local scripts/verify-workshops.mjs",
     "verify:student": "node scripts/verify-student-reports.mjs",
     "verify:teacher": "node scripts/verify-teacher-workspace.mjs",
     "verify:admin": "node scripts/verify-admin-dashboard.mjs",

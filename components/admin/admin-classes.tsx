@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookOpen, Pencil, Plus, Trash2, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { deleteClass, deleteMajor, saveClass, saveMajor } from "@/app/admin/classes/actions";
+import { AdminSetupNav } from "@/components/admin/admin-setup-nav";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export function AdminClasses({ data }: { data: SetupData }) {
         <Plus aria-hidden="true" />Add {tab === "majors" ? "major" : "class"}
       </Button>
     </header>
+    <AdminSetupNav current="classes" />
 
     <Tabs value={tab} onValueChange={(value) => { if (value) setTab(value); }}>
       <TabsList aria-label="Academic setup" className="grid h-10 w-full grid-cols-2 sm:w-72">

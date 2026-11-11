@@ -2,7 +2,7 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T08b — Workshops (FR-25): workshop CRUD, mentor assignment, student counts, and deletion guards.
+**Current focus:** T08c — Training Period (FR-26): period management and a transactional active-period switch.
 
 **Last updated:** 2026-11-11
 
@@ -144,15 +144,17 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 - **Acceptance:**
   - [x] FR-23a majors can be managed; majors with classes cannot be deleted.
   - [x] FR-24 classes belong to one major and support multiple homeroom teachers; classes with students cannot be deleted.
-  - [ ] FR-25 workshops support address/mentor assignment; workshops with students cannot be deleted.
+  - [x] FR-25 workshops support address and optional mentor assignment; workshops with students cannot be deleted.
   - [ ] FR-26 training periods can be created and only one can be active.
-- **Verification:** Check class/major grouping, teacher assignments, student deletion guards, and active-period switching.
+- **Verification:** Check class/major grouping, teacher assignments, workshop role scope and mentor sync, student deletion guards, and active-period switching.
 - **Implementation checkpoints:**
   - [x] Majors & Classes tabs with major/class CRUD, class filtering, student counts, multiple homeroom teachers, and database-backed delete guards.
-  - [ ] Workshops with address, mentor selection, student counts, and database-backed delete guards.
+  - [x] Workshops with address, optional mentor selection, student counts, and database-backed delete guards.
   - [ ] Training periods with create/list and a transactional, admin-only active-period switch.
   - [ ] After each slice: role checks, phone/desktop design validation, subagent review, and a scoped commit.
 - **Evidence (T08a, 2026-11-11):** Added the admin Majors & Classes screen with major/class CRUD, major filtering, class student counts, multi-teacher assignments through the existing atomic RPC, active-teacher selection, and delete guards backed by server checks and foreign keys. Hosted admin UI smoke checks created and renamed a temporary major, created a class with two teachers, verified filtering, blocked deletion of a major that still had a class and a class with students, then removed the temporary class/major; audit entries were retained. `npm run verify:rls` passed, including admin class saving, invalid/empty teacher rejection, assignment replacement, teacher denial, pending/rejected access limits, and auditing; fixtures were cleaned and seeded states restored. Desktop and 390px layouts were checked against the prototype; the mobile page had no horizontal overflow. Subagent security/UI review findings about inactive assigned teachers, stale major filters, and delayed sheet-close state were fixed and re-reviewed with no remaining findings. Lint, TypeScript, `npx next build --webpack`, `verify:styles`, and `git diff --check` pass.
+- **Evidence (T08a, 2026-11-11):** Added the admin Majors & Classes screen with major/class CRUD, major filtering, class student counts, multi-teacher assignments through the existing atomic RPC, active-teacher selection, and delete guards backed by server checks and foreign keys. Hosted admin UI smoke checks created and renamed a temporary major, created a class with two teachers, verified filtering, blocked deletion of a major that still had a class and a class with students, then removed the temporary class/major; audit entries were retained. `npm run verify:rls` passed, including admin class saving, invalid/empty teacher rejection, assignment replacement, teacher denial, pending/rejected access limits, and auditing; fixtures were cleaned and seeded states restored. Desktop and 390px layouts were checked against the prototype; the mobile page had no horizontal overflow. Subagent security/UI review findings about inactive assigned teachers, stale major filters, and delayed sheet-close state were fixed and re-reviewed with no remaining findings. Lint, TypeScript, `npx next build --webpack`, `verify:styles`, and `git diff --check` pass.
+- **Evidence (T08b, 2026-11-11):** Added the responsive Workshops admin screen with create/edit/delete, addresses, optional mentor assignment, student counts, and student deletion guards. Applied the mentor-detach-before-delete migration to Job Train App - Dev. `npm run verify:workshops` passed admin writes, teacher/student/mentor write denials, reads, optional mentor creation, sync on assignment, edits retaining an inactive mentor, detach on empty workshop deletion, and the student foreign-key delete guard. `npm run verify:rls` passed after migration. Browser smoke created an unassigned workshop, assigned a mentor, edited its address, deleted it, and verified the confirmation action is disabled for the seeded workshop with students; temporary data was removed and audit entries retained. Desktop and 390px layouts were checked against the prototype. Subagent security/UI reviews found no remaining issues after fixes. Lint, TypeScript, `npx next build --webpack`, `verify:styles`, and `git diff --check` pass.
 
 ### T09 — Admin review, logs, and audit trail
 
