@@ -591,6 +591,7 @@ export type Database = {
         Args: { p_note?: string; p_report_id: string; p_status: string }
         Returns: undefined
       }
+      set_active_training_period: { Args: { p_period_id: string }; Returns: undefined }
       save_class_with_teachers: {
         Args: {
           p_class_id: string | null

@@ -24,11 +24,12 @@ const adminItems = [
   { key: "users", label: "Users", href: "/admin/users", Icon: Users },
   { key: "classes", label: "Majors & Classes", href: "/admin/classes", Icon: BookOpen },
   { key: "workshops", label: "Workshops", href: "/admin/workshops", Icon: Building2 },
+  { key: "periods", label: "Training Period", href: "/admin/periods", Icon: CalendarDays },
   { key: "approvals", label: "Approvals", href: "/admin/approvals", Icon: ShieldCheck },
   { key: "profile", label: "Profile", href: "/profile", Icon: UserRound },
 ] as const;
 const adminMobileItems = [
-  adminItems[0], adminItems[1], { ...adminItems[2], key: "setup", label: "Setup" }, adminItems[4], adminItems[5],
+  adminItems[0], adminItems[1], { ...adminItems[2], key: "setup", label: "Setup" }, adminItems[5], adminItems[6],
 ] as const;
 
 export function WorkspaceNav({ name, current, role }: { name: string; current?: string; role: "student" | "teacher" | "mentor" | "admin" }) {
@@ -36,7 +37,7 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
   const items = role === "student" ? studentItems : role === "mentor" ? mentorItems : role === "admin" ? adminItems : teacherItems;
   const mobileItems = role === "admin" ? adminMobileItems : items;
   const selected = current ?? items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
-  const mobileSelected = role === "admin" && (pathname === "/admin/classes" || pathname.startsWith("/admin/workshops"))
+  const mobileSelected = role === "admin" && (pathname === "/admin/classes" || pathname.startsWith("/admin/workshops") || pathname.startsWith("/admin/periods"))
     ? "setup"
     : selected;
   const roleName = role === "student" ? "Student" : role === "mentor" ? "Workshop Mentor" : role === "admin" ? "Admin" : "Teacher";
