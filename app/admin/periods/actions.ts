@@ -41,3 +41,24 @@ export async function activateTrainingPeriod(id: string): Promise<ActionState> {
   refreshPeriodViews();
   return { ok: true, message: "Active training period updated." };
 }
+
+export async function updateTrainingPeriod(input: { id: string; name: string; startDate: string; endDate: string }): Promise<ActionState> {
+  await requireRole("admin");
+  const name = typeof input?.name === "string" ? input.name.trim() : "";
+  if (!uuid.test(input?.id) || !name || !validDate(input?.startDate) || !validDate(input?.endDate) || input.startDate > input.endDate) return { ok: false, message: "Enter a name and valid date range." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("training_periods").update({ name, start_date: input.startDate, end_date: input.endDate }).eq("id", input.id).select("id").maybeSingle();
+  if (error || !data) return { ok: false, message: error?.message.includes("Periods with") ? "Dates are locked because this period has attendance or reports. You can still rename it." : "Could not save this period. Refresh and try again." };
+  refreshPeriodViews();
+  return { ok: true, message: "Training period updated." };
+}
+
+export async function deleteTrainingPeriod(id: string): Promise<ActionState> {
+  await requireRole("admin");
+  if (!uuid.test(id)) return { ok: false, message: "Invalid training period." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("training_periods").delete().eq("id", id).select("id").maybeSingle();
+  if (error || !data) return { ok: false, message: "Cannot delete this period. Active periods and periods with attendance or reports must be kept." };
+  refreshPeriodViews();
+  return { ok: true, message: "Training period deleted." };
+}

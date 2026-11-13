@@ -53,11 +53,11 @@ export function AdminUsers({ data, viewerId }: { data: UsersData; viewerId: stri
       <Button className="h-11" onClick={openCreate}><Plus aria-hidden="true" />Add user</Button>
     </header>
 
-    <Card>
+    <Card className="min-w-0">
       <CardHeader className="pb-3"><CardTitle className="text-base">Directory</CardTitle></CardHeader>
-      <CardContent className="grid gap-4">
-        <form method="get" className="grid gap-2 sm:grid-cols-2 md:grid-cols-[minmax(12rem,1fr)_9rem_10rem_auto_auto] md:items-center">
-          <div className="relative"><Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="h-10 pl-9" name="q" defaultValue={data.q} placeholder="Search name or email" aria-label="Search name or email" /></div>
+      <CardContent className="grid min-w-0 gap-4">
+        <form method="get" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_9rem_10rem_auto_auto] md:items-center">
+          <div className="relative min-w-0"><Search aria-hidden="true" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="h-10 pl-9" name="q" defaultValue={data.q} placeholder="Search name or email" aria-label="Search name or email" /></div>
           <QuerySelect name="role" label="All roles" value={data.role} options={[["student", "Student"], ["teacher", "Teacher"], ["mentor", "Workshop mentor"], ["admin", "Admin"]]} />
           <QuerySelect name="status" label="All statuses" value={data.status} options={[["active", "Active"], ["pending", "Pending"], ["rejected", "Rejected"], ["deactivated", "Deactivated"]]} />
           <Button variant="outline" className="h-10" type="submit">Filter</Button>
@@ -66,16 +66,16 @@ export function AdminUsers({ data, viewerId }: { data: UsersData; viewerId: stri
 
         {data.rows.length ? <>
           <div className="hidden md:block">
-            <Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Class / workshop</TableHead><TableHead>Status</TableHead><TableHead>Created</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
+            <Table className="table-fixed [&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal"><colgroup>{[16, 20, 12, 18, 10, 13, 11].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Class / workshop</TableHead><TableHead>Status</TableHead><TableHead>Created</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
               <TableBody>{data.rows.map((user) => <TableRow key={user.id}>
-                <TableCell className="font-medium">{user.name}</TableCell><TableCell className="max-w-56 truncate">{user.email}</TableCell><TableCell><Badge variant="outline">{roleLabel(user.role)}</Badge></TableCell><TableCell className="max-w-56 truncate">{user.placement}</TableCell><TableCell><StatusBadge user={user} /></TableCell><TableCell>{formatSchoolTimestamp(user.created_at)}</TableCell>
+                <TableCell className="font-medium">{user.name}</TableCell><TableCell className="break-all">{user.email}</TableCell><TableCell><Badge className="h-auto max-w-full whitespace-normal" variant="outline">{roleLabel(user.role)}</Badge></TableCell><TableCell>{user.placement}</TableCell><TableCell><StatusBadge user={user} /></TableCell><TableCell>{formatSchoolTimestamp(user.created_at)}</TableCell>
                 <TableCell><UserActions user={user} viewerId={viewerId} onEdit={() => openEdit(user)} onDeactivate={() => setConfirmUser(user)} /></TableCell>
               </TableRow>)}</TableBody>
             </Table>
           </div>
           <ul className="grid gap-3 md:hidden">{data.rows.map((user) => <li key={user.id}><Card><CardContent className="grid gap-3 p-4">
             <div className="flex min-w-0 items-start justify-between gap-3"><div className="min-w-0"><p className="truncate font-semibold">{user.name}</p><p className="break-all text-sm text-muted-foreground">{user.email}</p></div><StatusBadge user={user} /></div>
-            <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{roleLabel(user.role)}</Badge><span className="text-sm text-muted-foreground">{user.placement}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><Badge className="h-auto max-w-full whitespace-normal" variant="outline">{roleLabel(user.role)}</Badge><span className="text-sm text-muted-foreground">{user.placement}</span></div>
             <p className="text-xs text-muted-foreground">Created {formatSchoolTimestamp(user.created_at)}</p>
             <UserActions user={user} viewerId={viewerId} onEdit={() => openEdit(user)} onDeactivate={() => setConfirmUser(user)} />
           </CardContent></Card></li>)}</ul>
@@ -97,7 +97,7 @@ export function AdminUsers({ data, viewerId }: { data: UsersData; viewerId: stri
 
 function UserActions({ user, viewerId, onEdit, onDeactivate }: { user: UserRow; viewerId: string; onEdit: () => void; onDeactivate: () => void }) {
   if (user.id === viewerId) return <span className="text-xs text-muted-foreground">Use Profile to edit your account</span>;
-  return <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" className="h-9" onClick={onEdit}><UserRound aria-hidden="true" />Edit</Button><Button variant={user.deleted ? "outline" : "ghost"} className="h-9" onClick={onDeactivate}>{user.deleted ? <RotateCcw aria-hidden="true" /> : <UserRoundX aria-hidden="true" />}{user.deleted ? "Reactivate" : "Deactivate"}</Button></div>;
+  return <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" className="h-9 w-9 shrink-0" aria-label={`Edit ${user.name}`} onClick={onEdit}><UserRound aria-hidden="true" /></Button><Button variant={user.deleted ? "outline" : "ghost"} className="h-9 w-9 shrink-0" aria-label={`${user.deleted ? "Reactivate" : "Deactivate"} ${user.name}`} title={user.deleted ? "Reactivate" : "Deactivate"} onClick={onDeactivate}>{user.deleted ? <RotateCcw aria-hidden="true" /> : <UserRoundX aria-hidden="true" />}</Button></div>;
 }
 
 function QuerySelect({ name, label, value, options }: { name: string; label: string; value: string; options: [string, string][] }) {
@@ -149,7 +149,7 @@ function UserSheet({ open, onOpenChange, user, data }: { open: boolean; onOpenCh
         <Field label="Name"><Input name="name" required maxLength={120} defaultValue={user?.name ?? ""} autoComplete="name" /></Field>
         <Field label="Email"><Input name="email" required type="email" maxLength={254} defaultValue={user?.email ?? ""} autoComplete="email" /></Field>
         {user ? <>
-          <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">Role</span><Badge variant="outline">{roleLabel(user.role)}</Badge><StatusBadge user={user} /></div>
+          <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">Role</span><Badge className="h-auto max-w-full whitespace-normal" variant="outline">{roleLabel(user.role)}</Badge><StatusBadge user={user} /></div>
           {user.role === "student" ? <>
             <Field label="Class"><Select value={classId || "none"} onValueChange={(value) => setClassId(value === "none" ? "" : value ?? "")} itemToStringLabel={(value) => value === "none" ? "Choose a class" : data.classOptions.find((option) => option.id === value)?.name ?? "Choose a class"}><SelectTrigger className="h-10 w-full"><SelectValue placeholder="Choose a class" /></SelectTrigger><SelectContent><SelectItem value="none">Choose a class</SelectItem>{data.classOptions.map((option) => <SelectItem key={option.id} value={option.id}>{option.name}</SelectItem>)}</SelectContent></Select></Field>
             <Field label="Workshop (optional)"><Select value={workshopId || "none"} onValueChange={(value) => setWorkshopId(value === "none" ? "" : value ?? "")} itemToStringLabel={(value) => value === "none" ? "No workshop" : data.workshopOptions.find((option) => option.id === value)?.name ?? "No workshop"}><SelectTrigger className="h-10 w-full"><SelectValue placeholder="No workshop" /></SelectTrigger><SelectContent><SelectItem value="none">No workshop</SelectItem>{data.workshopOptions.map((option) => <SelectItem key={option.id} value={option.id}>{option.name}</SelectItem>)}</SelectContent></Select></Field>
@@ -179,7 +179,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function StatusBadge({ user }: { user: Pick<UserRow, "status" | "deleted"> }) {
   const label = user.deleted ? "Deactivated" : user.status.charAt(0).toUpperCase() + user.status.slice(1);
-  return <Badge variant={user.deleted || user.status === "rejected" ? "destructive" : user.status === "pending" ? "secondary" : "outline"}>{label}</Badge>;
+  return <Badge className="h-auto max-w-full whitespace-normal break-words" variant={user.deleted || user.status === "rejected" ? "destructive" : user.status === "pending" ? "secondary" : "outline"}>{label}</Badge>;
 }
 
 function roleLabel(role: string) {

@@ -2,9 +2,9 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T10 — Final quality and release-readiness checks; product implementation T00–T09 is complete.
+**Current focus:** T10 — Admin feedback complete; real-phone/network and production readiness checks remain.
 
-**Last updated:** 2026-11-13
+**Last updated:** 2026-11-14
 
 **Statuses:** `Not started` · `In progress` · `Blocked` · `Done`
 
@@ -145,7 +145,7 @@ Task status describes the overall task; acceptance checkboxes track partial prog
   - [x] FR-23a majors can be managed; majors with classes cannot be deleted.
   - [x] FR-24 classes belong to one major and support multiple homeroom teachers; classes with students cannot be deleted.
   - [x] FR-25 workshops support address and optional mentor assignment; workshops with students cannot be deleted.
-  - [x] FR-26 training periods can be created and only one can be active.
+  - [x] FR-26 training periods can be created/edited, unused inactive periods can be deleted, recorded dates are locked, and only one period can be active.
 - **Verification:** Check class/major grouping, teacher assignments, workshop role scope and mentor sync, student deletion guards, and active-period switching.
 - **Implementation checkpoints:**
   - [x] Majors & Classes tabs with major/class CRUD, class filtering, student counts, multiple homeroom teachers, and database-backed delete guards.
@@ -188,6 +188,7 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 - **Verification:** Complete the role-by-role security checks and the go-live checklist on a phone-sized viewport and a normal mobile connection.
 - **Evidence (2026-11-13):** T01–T09 cover the business rules: required rejection notes; active-period/date check-in gating; JPG/PNG/PDF size/count limits; class/workshop deletion guards; atomic teacher approval; and atomic class-teacher replacement. Current hosted RLS verification passed for students, assigned/unassigned reviewers, admin, pending/rejected teachers, deleted accounts, storage, and audit snapshots. Student, teacher, dashboard, and user-management regression scripts passed. Final TypeScript/webpack production build, compiled styles, lint, and diff checks passed. T09b has desktop/390px browser evidence and the filtered CSV matches its database count. Earlier feature-task evidence records the remaining screens' responsive checks.
 - **Quality fix (2026-11-13):** Added a shared `connection()` boundary before server Supabase client initialization to prevent Auth/date work during prerendering. Subagent review found no issue. Final production build and compiled styles passed; authenticated Dashboard, Classes, Workshops, Approvals, and Logs returned expected content without the prior unstable-time warnings. UI layout is unchanged from the feature validations.
+- **Admin UI feedback (2026-11-14; FR-23/23a/24/25/26/30):** Removed visible Edit labels from major/class/workshop desktop row actions while retaining accessible names. Users uses a constrained grid, fixed table columns, wrapping identity/placement/status fields, and compact accessible actions; browser measurements found no page or section horizontal scrolling at 1440px, 1024px, and 768px. Phone cards fit at 390px. Profile loading now reserves the 248px desktop sidebar and matches the main content width and two-column identity fields; the desktop fallback was captured visually. Added period edit sheets, protected Delete controls and confirmation; browser checked save with unchanged values, recorded-date disabling, unused-period editable dates, delete confirmation/cancel, and desktop/390px layouts. Two hosted migrations protect period history and lock eligibility during check-in. `verify:training-periods` passed admin editing/deletion, non-admin denial, active deletion protection, separate attendance/report history guards, renaming, activation/restoration, and fixture cleanup. Security and UI subagent findings were fixed and re-reviewed clean. Final lint, TypeScript/webpack build, compiled styles, and diff checks passed. Full hosted RLS passed after the migrations and restored fixtures/states. No new security-advisor finding; the two existing release follow-ups remain.
 - **Remaining acceptance:** Normal mobile-network performance and a complete real-phone walkthrough (including password reset) have not been verified. Production hosting/environment configuration and post-deployment checks remain outside the authorized scope, per the 2026-11-07 decision; no deployment or push was performed. Existing Supabase advisor follow-ups recorded in T01/T03 remain release-review items. T10 stays In progress until these acceptance checks are complete.
 
 ## Checkpoints

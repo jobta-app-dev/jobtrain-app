@@ -73,7 +73,7 @@ export function AdminClasses({ data }: { data: SetupData }) {
               <div className="min-w-0"><p className="font-semibold">{major.name}</p><p className="mt-1 text-sm text-muted-foreground">{major.classes.length ? <>Classes: {major.classes.join(" · ")}</> : "No classes assigned"}</p></div>
               <Badge variant="secondary">{major.classCount} {major.classCount === 1 ? "class" : "classes"}</Badge>
               <div className="flex gap-2 md:justify-end">
-                <Button variant="outline" className="h-10 flex-1 md:flex-none" onClick={() => setEditor({ type: "major", item: major })}><Pencil aria-hidden="true" />Edit</Button>
+                <Button variant="outline" className="h-10 w-10" aria-label={`Edit ${major.name}`} onClick={() => setEditor({ type: "major", item: major })}><Pencil aria-hidden="true" /></Button>
                 <Button variant="destructive" className="h-10 flex-1 md:flex-none" aria-label={`Delete ${major.name}`} onClick={() => setDeleteTarget({ type: "major", item: major })}><Trash2 aria-hidden="true" /><span className="md:hidden">Delete</span></Button>
               </div>
             </li>)}</ul> : <EmptyState icon="major" title="No majors yet" detail="Add a major to organize the school’s classes." />}
@@ -101,7 +101,7 @@ export function AdminClasses({ data }: { data: SetupData }) {
                 <div className="hidden overflow-x-auto md:block"><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Major</TableHead><TableHead>Homeroom teachers</TableHead><TableHead>Students</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
                   <TableBody>{classes.map((item) => <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.name}</TableCell><TableCell>{item.majorName}</TableCell><TableCell className="min-w-48">{item.teacherNames}</TableCell><TableCell>{item.studentCount}</TableCell>
-                    <TableCell><div className="flex justify-end gap-2"><Button variant="outline" className="h-9" onClick={() => setEditor({ type: "class", item })}><Pencil aria-hidden="true" />Edit</Button><Button variant="destructive" className="h-9" aria-label={`Delete ${item.name}`} onClick={() => setDeleteTarget({ type: "class", item })}><Trash2 aria-hidden="true" /></Button></div></TableCell>
+                    <TableCell><div className="flex justify-end gap-2"><Button variant="outline" className="h-9 w-9" aria-label={`Edit ${item.name}`} onClick={() => setEditor({ type: "class", item })}><Pencil aria-hidden="true" /></Button><Button variant="destructive" className="h-9" aria-label={`Delete ${item.name}`} onClick={() => setDeleteTarget({ type: "class", item })}><Trash2 aria-hidden="true" /></Button></div></TableCell>
                   </TableRow>)}</TableBody>
                 </Table></div>
                 <ul className="grid gap-3 md:hidden">{classes.map((item) => <li key={item.id}><Card><CardContent className="grid gap-3 p-4">

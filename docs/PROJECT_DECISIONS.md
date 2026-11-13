@@ -14,3 +14,5 @@ These decisions supplement the requirements document. They record choices confir
 
 - **2026-11-07 — Completion workflow:** Finish all implementation and hosted-development verification, with design validation, subagent review, fixes, tracker evidence, and a clear local commit per completed slice. Continue sequentially without routine confirmation. Public deployment and Git pushes are excluded. Self-service email changes remain deferred.
 - **2026-11-11 — Workshop mentor assignment:** The user confirmed that workshops may have no mentor. The Workshops screen will offer an unassigned state and allow later assignment; student and mentor placement remains governed by the existing RLS and mentor-sync trigger.
+
+- **2026-11-14 — Period history protection:** Admins can edit and delete training periods. Deletion is blocked while active or referenced by attendance/reports. Dates are locked once records exist; names remain editable. Confirmed by the user during admin UI review.

@@ -47,6 +47,7 @@ const expectFunctionError = async (request, expected, label) => {
 let admin;
 let originalActiveId;
 let fixtureId;
+const recordFixtures = [];
 try {
   const [adminClient, teacher, student, mentor] = await Promise.all([
     signIn("admin@mail.com"), signIn("teacher1@mail.com"), signIn("student1@mail.com"), signIn("mentor2@mail.com"),
@@ -75,6 +76,8 @@ try {
     assert.equal(visible.id, originalActiveId);
     await expectDenied(client.from("training_periods").insert({ name: `${role} period`, start_date: startDate, end_date: endDate }).select("id"), `${role} cannot create periods`);
     await expectNoRows(client.from("training_periods").update({ is_active: false }).eq("id", originalActiveId).select("id"), `${role} cannot update periods`);
+    await expectNoRows(client.from("training_periods").update({ name: "Denied" }).eq("id", fixtureId).select("id"), `${role} cannot rename periods`);
+    await expectNoRows(client.from("training_periods").delete().eq("id", fixtureId).select("id"), `${role} cannot delete periods`);
     await expectFunctionError(client.rpc("set_active_training_period", { p_period_id: fixtureId }), "Admin access required", `${role} cannot activate periods`);
   }
 
@@ -84,6 +87,9 @@ try {
   assert.deepEqual(activeRows.map((row) => row.id), [fixtureId]);
   pass("activation switches periods atomically and leaves exactly one active");
 
+  const activeDelete = await admin.from("training_periods").delete().eq("id", fixtureId);
+  assert.match(activeDelete.error?.message ?? "", /Active periods cannot be deleted/);
+  pass("database blocks deleting an active period");
   const auditRows = await unwrap(admin.from("audit_logs").select("action, target_type, target_id, actor_id").eq("target_type", "training_periods").eq("target_id", fixtureId), "read period audit entries");
   assert.ok(auditRows.some((row) => row.actor_id === adminId), "period create/activation should be audited with the admin actor");
   pass("period creation and activation are audited");
@@ -92,6 +98,25 @@ try {
   const restored = await unwrap(admin.from("training_periods").select("id").eq("is_active", true), "verify restored active period");
   assert.deepEqual(restored.map((row) => row.id), [originalActiveId]);
   pass("admin can switch back to the prior active period");
+  const updated = await unwrap(admin.from("training_periods").update({ name: "Edited verification period", start_date: "2030-01-02" }).eq("id", fixtureId).select("name, start_date").single(), "edit unused period");
+  assert.equal(updated.start_date, "2030-01-02");
+  const studentProfile = await unwrap(admin.from("profiles").select("id").eq("email", "student1@mail.com").single(), "load fixture student");
+  for (const table of ["attendance", "reports"]) {
+    const record = await unwrap(admin.from(table).insert({ period_id: fixtureId, student_id: studentProfile.id, date: "2030-02-03", ...(table === "reports" ? { body: "Period protection test" } : {}) }).select("id").single(), "create period record");
+    recordFixtures.push({ table, id: record.id });
+    const change = await admin.from("training_periods").update({ end_date: "2031-01-01" }).eq("id", fixtureId);
+    assert.match(change.error?.message ?? "", /Periods with attendance or reports/);
+    const deletion = await admin.from("training_periods").delete().eq("id", fixtureId);
+    assert.match(deletion.error?.message ?? "", /Periods with attendance or reports/);
+    const renamed = await unwrap(admin.from("training_periods").update({ name: `Renamed with ${table}` }).eq("id", fixtureId).select("name").single(), "rename used period");
+    assert.equal(renamed.name, `Renamed with ${table}`);
+    await unwrap(admin.from(table).delete().eq("id", record.id).select("id").single(), "remove record fixture");
+    recordFixtures.pop();
+  }
+  await unwrap(admin.from("training_periods").delete().eq("id", fixtureId).select("id").single(), "delete unused inactive period");
+  fixtureId = null;
+  pass("unused periods can be edited/deleted; attendance and reports lock dates/deletion while allowing rename");
+
 } finally {
   if (admin && originalActiveId) {
     const { error } = await admin.rpc("set_active_training_period", { p_period_id: originalActiveId });
@@ -100,6 +125,10 @@ try {
       const { error: restoreError } = await service.from("training_periods").update({ is_active: true }).eq("id", originalActiveId);
       if (clearError || restoreError) throw new Error(`Could not restore active period: ${clearError?.message ?? restoreError?.message}`);
     }
+  }
+  for (const record of recordFixtures) {
+    const { error } = await service.from(record.table).delete().eq("id", record.id);
+    if (error) throw new Error(`Could not clean up period record: ${error.message}`);
   }
   if (fixtureId) {
     const { error } = await service.from("training_periods").delete().eq("id", fixtureId);
