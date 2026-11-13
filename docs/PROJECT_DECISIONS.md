@@ -16,3 +16,5 @@ These decisions supplement the requirements document. They record choices confir
 - **2026-11-11 — Workshop mentor assignment:** The user confirmed that workshops may have no mentor. The Workshops screen will offer an unassigned state and allow later assignment; student and mentor placement remains governed by the existing RLS and mentor-sync trigger.
 
 - **2026-11-14 — Period history protection:** Admins can edit and delete training periods. Deletion is blocked while active or referenced by attendance/reports. Dates are locked once records exist; names remain editable. Confirmed by the user during admin UI review.
+
+- **2026-11-14 — Real-phone acceptance pending:** The user chose not to participate in physical-phone testing during T10. Keep that acceptance item open; viewport emulation and local performance samples do not replace it.

@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { emptyActionState } from "@/lib/action-state";
 
 export function ProfileForm({ name, email, children }: { name: string; email: string; children?: ReactNode }) {
-  const [state, action, pending] = useActionState(updateOwnProfile, emptyActionState);
+  const [state, action, pending] = useActionState(async (...args: Parameters<typeof updateOwnProfile>) => {
+    try { return await updateOwnProfile(...args); }
+    catch { return { ok: false, message: "Could not confirm the save. Refresh to check your profile before trying again." }; }
+  }, emptyActionState);
   return (
     <form action={action} className="grid gap-4">
       {state.message && <p className={state.ok ? "rounded-md bg-success/10 px-3 py-2 text-sm text-success" : "rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"} role={state.ok ? "status" : "alert"}>{state.message}</p>}

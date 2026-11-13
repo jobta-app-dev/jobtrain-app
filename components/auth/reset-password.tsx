@@ -23,10 +23,14 @@ export function ResetPassword({ available, invalid }: { available: boolean; inva
     const confirmation = String(form.get("confirmation") ?? "");
     if (password !== confirmation) { setMessage("The passwords do not match."); return; }
     startTransition(async () => {
-      const result = await updateOwnPassword(password);
-      if (!result.ok) { setMessage(result.message); toast.error(result.message); return; }
-      toast.success(result.message);
-      router.replace(result.home ?? "/login");
+      try {
+        const result = await updateOwnPassword(password);
+        if (!result.ok) { setMessage(result.message); toast.error(result.message); return; }
+        toast.success(result.message);
+        router.replace(result.home ?? "/login");
+      } catch {
+        setMessage("Could not confirm the password change. Try signing in with your new password before requesting another reset link.");
+      }
     });
   };
 

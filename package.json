@@ -18,7 +18,8 @@
     "verify:admin-users": "node scripts/verify-admin-users.mjs",
     "verify:admin-api": "node --env-file=.env.local scripts/verify-admin-api.mjs",
     "verify:styles": "node scripts/verify-built-styles.mjs",
-    "verify:admin-logs": "node --env-file=.env.local scripts/verify-admin-logs.mjs"
+    "verify:admin-logs": "node --env-file=.env.local scripts/verify-admin-logs.mjs",
+    "verify:forms": "node scripts/verify-form-errors.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

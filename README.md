@@ -54,3 +54,5 @@ Admin verification commands: `npm run verify:admin`, `npm run verify:admin-users
 For production-route checks, start the app, then set `JOBTRAIN_APP_URL` to its origin and run `npm run verify:admin-api`. This creates disposable accounts to check provisioning, recovery, deactivation, and actor-attributed audit entries, then removes those accounts.
 
 T00–T09 product implementation is complete. See T10 in the tracker for outstanding real-device/network and production readiness checks. Public deployment and Git pushes are excluded from the current implementation scope.
+
+`npm run verify:forms` checks interrupted Server Action responses for check-in, Profile, and password reset, plus malformed password input. It uses mocks, changes no account data, and does not replace real-phone/network acceptance.

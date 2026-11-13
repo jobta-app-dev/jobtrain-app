@@ -7,7 +7,7 @@ import type { ActionState } from "@/lib/action-state";
 export type PasswordResult = ActionState & { home?: string };
 
 export async function updateOwnPassword(password: string): Promise<PasswordResult> {
-  if (password.length < 8 || password.length > 72) return { ok: false, message: "Use a password between 8 and 72 characters." };
+  if (typeof password !== "string" || password.length < 8 || password.length > 72) return { ok: false, message: "Use a password between 8 and 72 characters." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, message: "This reset link is invalid or expired." };
