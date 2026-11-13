@@ -61,7 +61,7 @@ Use this guide with `jobtrain-design.html` when changing a screen or its behavio
 | Training Period (`period`) | Current period and all periods | Create a period or set another period active. |
 | Pending Approvals (`approvals`) | Teacher invite-code panel and pending registrations with requested classes | Generate/copy a demo invite code; approve a teacher and assign requested classes, or reject the request. Codes are not validated or saved. |
 | Attendance and Reports (`attendance-reports`) | Attendance/Reports tabs, student/date/class/workshop/status filters, school-wide table or phone cards | Apply filters and pagination; open a record to see check-in/report details, reviewer notes, and private signed attachments. Admins can override status only with a required reason. Overrides are added to Logs. |
-| Logs (`logs`) | Read-only activity table with expandable before/after details | Expand/collapse an entry or export CSV. Search/filter and pagination controls are display-only. |
+| Logs (`logs`) | Read-only activity table with expandable before/after details | Search actors; filter action, entity, and school-local date; paginate; expand before/after JSON; or export all matching entries as CSV. |
 | Profile (`profile`) | Admin identity fields | Submit name/email or sign out. Submit only shows a toast; identity is not updated. |
 
 ## Main workflows
@@ -77,5 +77,5 @@ Use this guide with `jobtrain-design.html` when changing a screen or its behavio
 - Login routes by email text. Profile submit controls show success toasts but do not save identity edits.
 - Teacher invite codes are not validated or persisted. Reset-link generation creates a copyable demo URL only; it cannot reset a real password.
 - Dashboard recent items show Approve/Reject even if already reviewed.
-- In the prototype, Review Queue date, Admin Attendance and Reports filters, Logs filters, and pagination controls are presentation-only. The implementation now applies Attendance and Reports filters; Logs controls remain for T09b.
+- In the prototype, Review Queue date, Admin Attendance and Reports filters, Logs filters, and pagination controls are presentation-only. The implementation now applies Attendance and Reports and Logs filters and pagination.
 - Sample users, students, classes, majors, workshops, periods, submissions, and reports are hard-coded in `jobtrain-design.html`.
