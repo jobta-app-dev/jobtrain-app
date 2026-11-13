@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Clipboard, Plus, RotateCcw, Search, UserRound, UserRoundX } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clipboard, Plus, RotateCcw, Search, Pencil, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -97,7 +97,7 @@ export function AdminUsers({ data, viewerId }: { data: UsersData; viewerId: stri
 
 function UserActions({ user, viewerId, onEdit, onDeactivate }: { user: UserRow; viewerId: string; onEdit: () => void; onDeactivate: () => void }) {
   if (user.id === viewerId) return <span className="text-xs text-muted-foreground">Use Profile to edit your account</span>;
-  return <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" className="h-9 w-9 shrink-0" aria-label={`Edit ${user.name}`} onClick={onEdit}><UserRound aria-hidden="true" /></Button><Button variant="outline" className="h-9 w-9 shrink-0" aria-label={`${user.deleted ? "Reactivate" : "Deactivate"} ${user.name}`} title={user.deleted ? "Reactivate" : "Deactivate"} onClick={onDeactivate}>{user.deleted ? <RotateCcw aria-hidden="true" /> : <UserRoundX aria-hidden="true" />}</Button></div>;
+  return <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" className="h-9 w-9 shrink-0" aria-label={`Edit ${user.name}`} onClick={onEdit}><Pencil aria-hidden="true" /></Button><Button variant="outline" className="h-9 w-9 shrink-0" aria-label={`${user.deleted ? "Reactivate" : "Deactivate"} ${user.name}`} title={user.deleted ? "Reactivate" : "Deactivate"} onClick={onDeactivate}>{user.deleted ? <RotateCcw aria-hidden="true" /> : <UserRoundX aria-hidden="true" />}</Button></div>;
 }
 
 function QuerySelect({ name, label, value, options }: { name: string; label: string; value: string; options: [string, string][] }) {
