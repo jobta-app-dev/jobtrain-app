@@ -48,3 +48,9 @@ Only the project URL and publishable key belong in the browser environment. Neve
 Build with `npm run build`, or `npx next build --webpack` when Turbopack is unavailable. Then run `npm run verify:styles` to check that production CSS includes compiled Tailwind styles. Both bundlers use the Tailwind PostCSS integration in `postcss.config.mjs`.
 
 `npm run verify:student` checks report saving, direct attachment uploads, and name-only profile edits without credentials. `npm run verify:teacher` checks queue filters, rejection notes, competing decisions, and bulk approval results without credentials. `npm run verify:rls` uses the seeded accounts and `.env.local` to check the hosted **Job Train App - Dev** access rules. It creates temporary records, uploads test files, and temporarily changes seeded profile states; cleanup restores those states and removes fixtures while retaining audit entries.
+
+Admin verification commands: `npm run verify:admin`, `npm run verify:admin-users`, `npm run verify:admin-logs`, `npm run verify:admin-reviews`, `npm run verify:workshops`, and `npm run verify:training-periods`. The hosted scripts use `.env.local` and are restricted to the development project. Fixture-based scripts restore modified data and retain audit history; run them sequentially.
+
+For production-route checks, start the app, then set `JOBTRAIN_APP_URL` to its origin and run `npm run verify:admin-api`. This creates disposable accounts to check provisioning, recovery, deactivation, and actor-attributed audit entries, then removes those accounts.
+
+T00–T09 product implementation is complete. See T10 in the tracker for outstanding real-device/network and production readiness checks. Public deployment and Git pushes are excluded from the current implementation scope.

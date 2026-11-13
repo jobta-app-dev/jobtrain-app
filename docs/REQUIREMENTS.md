@@ -63,7 +63,7 @@ Vocational students check in and write a daily report during their workshop plac
 - **FR-23 Users:** searchable table with role and status filters. Add, edit, and delete users (with confirmation). Admin can generate a password reset magic link for a user and send it to them manually (see section 13).
 - **FR-23a Majors:** add, edit, delete. A major has a name and contains one or more classes. Majors that have classes cannot be deleted. Admin screens list classes grouped by major, and the Classes screen shows each class's major.
 - **FR-24 Classes:** add, edit, delete. Each class belongs to one major and has one or more homeroom teachers. Classes that have students cannot be deleted.
-- **FR-25 Workshops:** add, edit, delete. Each has an address and a mentor. Workshops that have students cannot be deleted.
+- **FR-25 Workshops:** add, edit, delete. Each has an address and an optional mentor. Workshops that have students cannot be deleted.
 - **FR-26 Training Period:** create a period (name, start date, end date) and set one as active. Only one period is active at a time.
 - **FR-27 Pending Approvals:** generate an invite code, and approve or reject pending teachers. Approving a teacher assigns the classes they requested.
 - **FR-28 Attendance and Reports:** school-wide table of all submissions. Admin can override a record's status and must give a reason.
@@ -201,10 +201,10 @@ Keep every status color and label consistent across screens. Student screens mus
 
 ## 15. Before Going Live
 
-- [ ] Email confirmation turned off in Supabase Auth
-- [ ] First admin created, plus starter classes, workshops, and one active training period
-- [ ] RLS tested for each role (for example, a student cannot see another student's report)
-- [ ] Storage bucket is private and attachments open through signed links
+- [x] Email confirmation turned off in Supabase Auth
+- [x] First admin created, plus starter classes, workshops, and one active training period
+- [x] RLS tested for each role (for example, a student cannot see another student's report)
+- [x] Storage bucket is private and attachments open through signed links
 - [ ] Deployed to Vercel with environment variables set; service role key used on the server only
 - [ ] Main flows tested on a phone: check-in, report, review, reject and resubmit, password reset
 
