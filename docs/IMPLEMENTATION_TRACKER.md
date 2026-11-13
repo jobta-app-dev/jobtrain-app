@@ -2,7 +2,7 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T09b — Admin Logs: search, filters, pagination, before/after details, and CSV export.
+**Current focus:** T10 — Final quality and release-readiness checks; product implementation T00–T09 is complete.
 
 **Last updated:** 2026-11-13
 
@@ -161,19 +161,21 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 
 - **Requirements:** FR-28, FR-29, FR-31
 - **Depends on:** T04–T08
-- **Status:** In progress
+- **Status:** Done
 - **Acceptance:**
   - [x] FR-28 admins can filter school-wide submissions and override status with a reason.
   - [x] FR-29 logs support search/filter/pagination, before/after details, and CSV export.
-  - [ ] FR-31 important actions create audit entries with actor, action, target, timestamp, and before/after values.
+  - [x] FR-31 important actions create audit entries with actor, action, target, timestamp, and before/after values.
 - **Verification:** Override a record, inspect the corresponding audit entry, exercise filters/pagination, and compare exported CSV contents.
 - **Implementation checkpoints:**
   - [x] T09a Attendance and Reports: school-wide filters, details, and reason-required status overrides.
   - [x] T09b Logs: search, filters, pagination, before/after details, and CSV export.
-  - [ ] T09c Audit coverage and role checks: important action entries, admin access, and non-admin denial.
+  - [x] T09c Audit coverage and role checks: important action entries, admin access, and non-admin denial.
 - **Evidence (T09a, 2026-11-11):** Added school-wide Attendance and Reports tabs with student, date, class, workshop, and status filters, 25-row pagination, record detail dialogs, reviewer notes, signed private attachment previews, and admin status overrides that require a reason. Three migrations add an admin-only `SECURITY INVOKER` filter RPC with an empty search path; the function applies RLS, filters and sorts in Postgres, and avoids large student-ID URLs. `npm run verify:admin-reviews` passed admin filtering/pagination, teacher/student/mentor denial, reason validation, override actor/status/note, and before/after audit checks; fixtures were removed. Browser checks passed Clear with draft and applied filters, back/forward filter restoration, Attendance and Reports results, report details/attachment, and desktop/phone layouts. Security and UI subagent reviews found no remaining issues. Lint, TypeScript, `npx next build --webpack`, `verify:styles`, and `git diff --check` pass.
 
 - **Evidence (T09b, 2026-11-13):** Added admin Logs with actor search, action/entity/school-date filters, 25-row pagination, expandable before/after JSON, and filtered CSV export. Session clients preserve admin-only RLS. CSV streams in timestamp/ID batches and escapes spreadsheet formulas. `verify:admin-logs` passed hosted admin filters/pagination and teacher/student/mentor denial; a 1,001-row export regression passed. Downloaded CSV contained exactly the 35 matching database rows, with matching actor/entity and no duplicates. Production browser checks passed draft Clear, filter submission, details, dropdown labels, and prototype layout at 390px and 1440px. Security/UI subagent findings were fixed and re-reviewed clean. Lint, TypeScript/webpack production build, compiled styles, and diff checks passed. Exports are a live traversal; transactions committing during a download are not guaranteed inclusion.
+
+- **Evidence (T09c, 2026-11-13):** Strengthened hosted verifiers to require current-run timestamps and exact before/after values for reviewer rejection, teacher approval, class rename, user deactivation, and workshop create/edit/delete. Production API checks verify actor-attributed admin create/edit/deactivate entries and reset-token secrecy. RLS, workshop, and admin API runs passed and restored seeded states/removed fixtures; audit entries remain. T09b covers admin log reads and teacher/student/mentor denial. Security subagent findings about stale audit history, incomplete class snapshots, and the production route were fixed and re-reviewed clean. Lint, syntax, and diff checks passed. This slice changes verification only; the T09b design validation remains applicable.
 
 ### T10 — Cross-cutting quality and go-live readiness
 

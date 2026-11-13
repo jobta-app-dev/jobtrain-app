@@ -93,6 +93,16 @@ try {
   await unwrap(admin.from("profiles").update({ deleted: originalMentorDeleted }).eq("id", mentorId), "restore mentor active state");
 
   await unwrap(admin.from("workshops").delete().eq("id", fixtureId).select("id").single(), "admin deletes empty workshop");
+  const { data: { user: adminUser } } = await admin.auth.getUser();
+  const audits = await unwrap(admin.from("audit_logs").select("action, actor_id, target_id, target_type, created_at, before, after").eq("target_type", "workshops").eq("target_id", fixtureId), "read workshop audit history after deletion");
+  for (const operation of ["insert", "update", "delete"]) {
+    const row = audits.find((row) => row.action === `workshops.${operation}`);
+    assert.ok(row && row.actor_id === adminUser.id && !Number.isNaN(Date.parse(row.created_at)));
+    if (operation !== "insert") assert.ok(row.before?.name === name);
+    if (operation !== "delete") assert.ok(row.after?.name === name);
+  }
+  assert.ok(audits.some((row) => row.before?.address === "Temporary verification address" && row.after?.address === "Updated verification address"));
+  pass("workshop create/edit/delete audits retain actor, timestamp, target, and before/after values");
   fixtureId = undefined;
   const detached = await unwrap(admin.from("profiles").select("workshop_id").eq("id", mentorId).single(), "verify mentor detaches on workshop delete");
   assert.equal(detached.workshop_id, null);

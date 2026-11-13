@@ -562,8 +562,8 @@ const run = async () => {
 
   await expectNoRows(student2.from("review_queue").select("*"), "deactivated student cannot read review_queue");
   await expectNoRows(student2.from("student_review_totals").select("*"), "deactivated student cannot read student_review_totals");
-  const auditIds = [...state.attendanceIds, ...state.reportIds, account.teacher2.id, createdClassId, request.id, state.inviteCodeAuditId];
-  const audit = await unwrap(admin.from("audit_logs").select("action, actor_id, target_id").in("target_id", auditIds), "verify audit records");
+  const auditIds = [...state.attendanceIds, ...state.reportIds, account.teacher2.id, account.student2.id, createdClassId, request.id, state.inviteCodeAuditId];
+  const audit = await unwrap(admin.from("audit_logs").select("action, actor_id, target_id, target_type, created_at, before, after").in("target_id", auditIds).gte("created_at", state.startedAt), "verify audit records");
   const recentAudit = await unwrap(admin.from("audit_logs").select("action, target_type").gte("created_at", state.startedAt), "verify audit trigger events");
   check(audit.some((row) => row.target_id === report1.id && row.action === "reports.update" && row.actor_id === account.teacher1.id), "review decision is audited");
   check(audit.some((row) => row.target_id === account.teacher2.id && row.action === "profiles.update"), "teacher approval and status changes are audited");
@@ -571,6 +571,11 @@ const run = async () => {
   check(audit.some((row) => row.target_id === request.id && row.action === "teacher_requested_classes.insert"), "teacher request changes are audited");
   check(audit.some((row) => row.target_id === state.inviteCodeAuditId && row.action === "invite_codes.insert"), "invite code changes are audited");
   check(recentAudit.some((row) => row.action === "class_teachers.insert"), "class teacher assignments are audited");
+  check(audit.some((row) => row.target_id === report1.id && row.actor_id === account.teacher1.id && row.before?.status === "pending" && row.after?.status === "rejected" && row.after?.review_note === "RLS verification rejection"), "review audit preserves before/after status and rejection note");
+  check(audit.some((row) => row.target_id === account.teacher2.id && row.actor_id === account.admin.id && row.before?.status === "pending" && row.after?.status === "active"), "teacher approval audit preserves actor and before/after state");
+  check(audit.some((row) => row.target_id === account.student2.id && row.actor_id === account.admin.id && row.before?.deleted === false && row.after?.deleted === true), "user deactivation audit preserves before/after state");
+  check(audit.some((row) => row.target_id === createdClassId && row.action === "classes.update" && row.actor_id === account.admin.id && row.before?.name === state.temporaryClassName && row.after?.name === "RLS Verification Updated"), "class edit audit preserves actor and changed name");
+  check(audit.every((row) => row.target_type && row.target_id && !Number.isNaN(Date.parse(row.created_at))), "audits include target identity and valid timestamp");
   pass("RLS verification complete; cleanup will restore seeded profiles and remove fixtures");
 };
 

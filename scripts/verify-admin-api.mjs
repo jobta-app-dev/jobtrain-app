@@ -59,6 +59,8 @@ const adminCookies = cookieJar();
 const adminSession = serverClient(adminCookies);
 const { error: signInError } = await adminSession.auth.signInWithPassword({ email: "admin@mail.com", password });
 if (signInError) throw new Error(`Could not sign in as the seeded admin: ${signInError.message}`);
+const { data: { user: adminActor }, error: actorError } = await adminSession.auth.getUser();
+if (actorError || !adminActor) throw new Error("Could not verify admin actor");
 const { error: markerPrivilegeError } = await adminSession.rpc("prepare_admin_user_provisioning", {
   p_email: "must-not-provision@mail.com", p_token: "x".repeat(43), p_role: "admin", p_class_id: null, p_workshop_id: null,
 });
@@ -207,6 +209,24 @@ try {
 
   const deactivateResponse = await appRequest(`/api/admin/users/${createdId}`, adminCookies, { method: "PATCH", body: { deleted: true } });
   assert.equal(deactivateResponse.status, 200);
+  const { data: userAudits, error: userAuditError } = await adminSession.from("audit_logs").select("action, actor_id, target_type, target_id, created_at, before, after").eq("target_id", createdId);
+  if (userAuditError) throw userAuditError;
+  for (const action of ["admin.create_user", "admin.update_user", "admin.deactivate_user"]) {
+    const row = userAudits.find((row) => row.action === action);
+    assert.ok(row && row.actor_id === adminActor.id && row.target_type === "profiles" && !Number.isNaN(Date.parse(row.created_at)));
+    if (action === "admin.create_user") assert.equal(row.after.email, email);
+    if (action === "admin.update_user") {
+      assert.equal(row.before.name, createdProfile.name);
+      assert.equal(row.after.name, editedProfile.name);
+      assert.equal(row.before.email, email);
+      assert.equal(row.after.email, editedProfile.email);
+    }
+    if (action === "admin.deactivate_user") {
+      assert.equal(row.before.deleted, false);
+      assert.equal(row.after.deleted, true);
+    }
+  }
+  pass("production create/edit/deactivate routes audit the admin actor, target, timestamp, and before/after values");
   const afterDeactivate = serverClient(cookieJar());
   const { error: deactivatedSignInError } = await afterDeactivate.auth.signInWithPassword({ email: editedProfile.email, password: `new-${studentPassword}` });
   if (deactivatedSignInError) throw deactivatedSignInError;
