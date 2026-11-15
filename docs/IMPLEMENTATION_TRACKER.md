@@ -2,9 +2,9 @@
 
 Use this file to track implementation progress against [the requirements](REQUIREMENTS.md). The detailed behavior remains in the requirements and screen guide; this tracker records ownership, completion gates, and evidence.
 
-**Current focus:** T10 — Local recovery/error-handling checks complete; real-phone/mobile-network and production acceptance remain pending.
+**Current focus:** T10 — Admin presentation refinements complete; real-phone/mobile-network and production acceptance remain pending.
 
-**Last updated:** 2026-11-14
+**Last updated:** 2026-11-15
 
 **Statuses:** `Not started` · `In progress` · `Blocked` · `Done`
 
@@ -194,6 +194,7 @@ Task status describes the overall task; acceptance checkboxes track partial prog
 - **Mobile response-loss hardening (2026-11-14; FR-9/13/18/21/30, Section 13, NFR 1–3):** Fixed rejected Server Action responses in password reset, check-in, and shared Profile forms. Guidance explicitly asks users to check the result before retrying, since a write may have committed. Password actions validate runtime input type before accessing length. `verify:forms` executes the real transformed handlers with rejected/successful responses and malformed inputs; it and `verify:student` pass. Subagent re-review found no remaining issue. Lint, TypeScript/webpack build, compiled styles, and diff checks pass. Recovery form and invalid-link screen fit at 390px without horizontal overflow; browser verification did not submit a password.
 - **Local performance baseline (2026-11-14):** Three authenticated production-preview full-response samples per route, using the hosted development database: Dashboard 1541/749/739ms (61,437 HTML bytes), Users 2348/1937/1552ms (142,457 bytes), Attendance/Reports 1151/1111/1111ms (54,980 bytes), Logs 705/731/683ms (121,624 bytes). These measure complete HTML receipt on the Mac/local network, not client rendering, mobile throttling, Core Web Vitals, or production performance. No mobile-network acceptance claim is made.
 - **Acceptance boundary (2026-11-14):** User explicitly chose to leave real-phone acceptance pending. Browser capabilities provide viewport emulation but no network throttling. Device/network acceptance and production deployment remain unchecked.
+- **Admin presentation refinement (2026-11-15; FR-22/23/30 and shared FR-13/18/21):** Approval banner uses zero outer vertical padding and 12px inner padding, measuring 64px at 768px/1440px and wrapping normally on phones. Users badges now read “Mentor” in desktop rows, mobile cards, and the edit panel. Shared Profile fields align at the top, with matching input top positions at 768px and 1440px and helper text below Email. Browser checks passed Dashboard, Users, and Profile at 320px, 390px, 768px, and 1440px without page overflow; edit-panel label was confirmed. Subagent review found no actionable issue. Lint, TypeScript/webpack production build, compiled styles, and diff checks passed. Presentation only; no account writes or schema changes were made.
 - **Remaining acceptance:** Normal mobile-network performance and a complete real-phone walkthrough (including password reset) have not been verified. Production hosting/environment configuration and post-deployment checks remain outside the authorized scope, per the 2026-11-07 decision; no deployment or push was performed. Existing Supabase advisor follow-ups recorded in T01/T03 remain release-review items. T10 stays In progress until these acceptance checks are complete.
 
 ## Checkpoints

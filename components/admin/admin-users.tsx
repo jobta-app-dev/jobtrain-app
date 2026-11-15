@@ -183,7 +183,7 @@ function StatusBadge({ user }: { user: Pick<UserRow, "status" | "deleted"> }) {
 }
 
 function roleLabel(role: string) {
-  return role === "mentor" ? "Workshop mentor" : role.charAt(0).toUpperCase() + role.slice(1);
+  return role === "mentor" ? "Mentor" : role.charAt(0).toUpperCase() + role.slice(1);
 }
 
 function requestJson(url: string, method: string, body: unknown): Promise<{ ok: boolean; error: string; link?: string }> {

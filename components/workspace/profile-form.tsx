@@ -17,7 +17,7 @@ export function ProfileForm({ name, email, children }: { name: string; email: st
   return (
     <form action={action} className="grid gap-4">
       {state.message && <p className={state.ok ? "rounded-md bg-success/10 px-3 py-2 text-sm text-success" : "rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"} role={state.ok ? "status" : "alert"}>{state.message}</p>}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid items-start gap-3 md:grid-cols-2">
         <div className="grid gap-2"><Label htmlFor="profile-name">Full name</Label><Input className="h-9" autoComplete="name" defaultValue={name} id="profile-name" name="name" required /></div>
         <div className="grid gap-2"><Label htmlFor="profile-email">Email</Label><Input className="h-9 bg-muted" aria-describedby="profile-email-help" autoComplete="email" value={email} id="profile-email" readOnly type="email" /><p className="text-xs text-muted-foreground" id="profile-email-help">Email is managed by your school.</p></div>
       </div>
