@@ -18,3 +18,5 @@ These decisions supplement the requirements document. They record choices confir
 - **2026-11-14 — Period history protection:** Admins can edit and delete training periods. Deletion is blocked while active or referenced by attendance/reports. Dates are locked once records exist; names remain editable. Confirmed by the user during admin UI review.
 
 - **2026-11-14 — Real-phone acceptance pending:** The user chose not to participate in physical-phone testing during T10. Keep that acceptance item open; viewport emulation and local performance samples do not replace it.
+
+- **2026-11-15 — Admin mobile navigation:** Use four bottom items: Home, Users, Review, and Menu. Menu opens a left sidebar with all nine admin destinations below 1024px. Desktop and other roles retain their existing navigation.

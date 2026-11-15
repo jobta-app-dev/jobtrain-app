@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { Activity, BookOpen, Building2, CalendarDays, House, FileText, UserRound, ListChecks, ShieldCheck, Users } from "lucide-react";
+import { Activity, BookOpen, Building2, CalendarDays, House, FileText, UserRound, ListChecks, ShieldCheck, Users, Menu } from "lucide-react";
 import { Brand } from "@/components/workspace/brand";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 
 const studentItems = [
   { key: "today", label: "Today", href: "/student/today", Icon: House },
@@ -30,20 +32,44 @@ const adminItems = [
   { key: "logs", label: "Logs", href: "/admin/logs", Icon: FileText },
   { key: "profile", label: "Profile", href: "/profile", Icon: UserRound },
 ] as const;
-const adminMobileItems = [
-  adminItems[0], adminItems[1], { ...adminItems[2], key: "setup", label: "Setup" }, { ...adminItems[6], key: "reviews", label: "Review" }, adminItems[5], adminItems[7], adminItems[8],
-] as const;
+const adminMobileItems = adminItems.filter(({ key }) => key === "dashboard" || key === "users" || key === "reviews")
+  .map((item) => ({ ...item, label: item.key === "dashboard" ? "Home" : item.key === "reviews" ? "Review" : item.label }));
+
+function subscribeToMobile(callback: () => void) {
+  const query = window.matchMedia("(max-width: 1023px)");
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+const mobileSnapshot = () => window.matchMedia("(max-width: 1023px)").matches;
+const serverSnapshot = () => true;
+
+function AdminMobileNavigation({ pathname, selected }: { pathname: string; selected?: string }) {
+  const mobile = useSyncExternalStore(subscribeToMobile, mobileSnapshot, serverSnapshot);
+  return mobile ? <AdminMobileBar key={pathname} selected={selected} /> : null;
+}
+
+function AdminMobileBar({ selected }: { selected?: string }) {
+  const [open, setOpen] = useState(false);
+  const menuSelected = open || !adminMobileItems.some((item) => item.key === selected);
+  const itemClass = "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-md text-[11px] focus-visible:outline-2 focus-visible:outline-offset-2";
+  return <div className="mx-auto grid max-w-md grid-cols-4">
+    {adminMobileItems.map(({ key, label, href, Icon }) => <Link key={key} href={href} aria-current={selected === key ? "page" : undefined} className={`${itemClass} ${selected === key ? "font-semibold text-foreground" : "text-muted-foreground"}`}><Icon aria-hidden="true" className="size-[19px]" strokeWidth={1.8} />{label}</Link>)}
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger aria-label="Open admin navigation" render={<button type="button" className={`${itemClass} ${menuSelected ? "font-semibold text-foreground" : "text-muted-foreground"}`} />}><Menu aria-hidden="true" className="size-[19px]" strokeWidth={1.8} />Menu</SheetTrigger>
+      <SheetContent side="left" className="gap-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] data-[side=left]:w-[min(320px,calc(100vw-32px))]">
+        <SheetHeader className="shrink-0 border-b pr-12"><SheetTitle>Administration</SheetTitle><SheetDescription>Navigate your school workspace.</SheetDescription></SheetHeader>
+        <nav aria-label="Admin sidebar navigation" className="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto p-3">
+          {adminItems.map(({ key, label, href, Icon }) => <Link key={key} href={href} onClick={() => setOpen(false)} aria-current={selected === key ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${selected === key ? "bg-primary/[0.07] font-semibold text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}><Icon aria-hidden="true" className="size-[19px] shrink-0" strokeWidth={1.8} /><span>{label}</span></Link>)}
+        </nav>
+      </SheetContent>
+    </Sheet>
+  </div>;
+}
 
 export function WorkspaceNav({ name, current, role }: { name: string; current?: string; role: "student" | "teacher" | "mentor" | "admin" }) {
   const pathname = usePathname();
   const items = role === "student" ? studentItems : role === "mentor" ? mentorItems : role === "admin" ? adminItems : teacherItems;
-  const mobileItems = role === "admin" ? adminMobileItems : items;
   const selected = current ?? items.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
-  const mobileSelected = role === "admin" && (pathname === "/admin/classes" || pathname.startsWith("/admin/workshops") || pathname.startsWith("/admin/periods"))
-    ? "setup"
-    : role === "admin" && pathname.startsWith("/admin/attendance-reports")
-      ? "reviews"
-      : selected;
   const roleName = role === "student" ? "Student" : role === "mentor" ? "Workshop Mentor" : role === "admin" ? "Admin" : "Teacher";
   const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
@@ -82,19 +108,19 @@ export function WorkspaceNav({ name, current, role }: { name: string; current?: 
       </header>
 
       <nav aria-label={`${roleName} navigation`} className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <div className={`mx-auto grid max-w-md ${role === "admin" ? "grid-cols-7" : role === "teacher" ? "grid-cols-4" : "grid-cols-3"}`}>
-          {mobileItems.map(({ key, label, href, Icon }) => (
+        {role === "admin" ? <AdminMobileNavigation pathname={pathname} selected={selected} /> : <div className={`mx-auto grid max-w-md ${role === "teacher" ? "grid-cols-4" : "grid-cols-3"}`}>
+          {items.map(({ key, label, href, Icon }) => (
             <Link
               key={key}
-              aria-current={mobileSelected === key ? "page" : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-[11px] ${mobileSelected === key ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+              aria-current={selected === key ? "page" : undefined}
+              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-[11px] ${selected === key ? "font-semibold text-foreground" : "text-muted-foreground"}`}
               href={href}
             >
               <Icon aria-hidden="true" className="size-[19px]" strokeWidth={1.8} />
               {label}
             </Link>
           ))}
-        </div>
+        </div>}
       </nav>
     </>
   );

@@ -11,6 +11,8 @@ Use this guide with `jobtrain-design.html` when changing a screen or its behavio
 | Workshop Mentor | Review Queue, My Students, Profile |
 | Admin | Dashboard, Users, Majors & Classes, Workshops, Training Period, Approvals, Attendance and Reports, Logs, Profile |
 
+Admin navigation below 1024px uses **Home · Users · Review · Menu**. Menu opens a left sidebar with all nine admin destinations. Menu stays highlighted on secondary screens; selecting a destination closes the sidebar. At desktop widths, the full sidebar remains visible.
+
 ## Screens
 
 ### Sign-in and registration
