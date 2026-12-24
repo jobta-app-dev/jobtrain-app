@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
@@ -15,46 +15,50 @@ export function LoginForm() {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pending, startTransition] = useTransition();
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setPending(true);
-
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const email = String(form.get("email")).trim().toLowerCase();
     const password = String(form.get("password"));
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
-    if (signInError || !data.user) {
-      setError("Email or password is incorrect.");
-      setPending(false);
-      return;
-    }
+    startTransition(async () => {
+      try {
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", data.user.id)
-      .maybeSingle();
+        if (signInError || !data.user) {
+          setError("Email or password is incorrect.");
+          return;
+        }
 
-    if (!profile || profile.deleted) {
-      await supabase.auth.signOut();
-      setError("This account no longer has access. Ask an administrator for help.");
-      setPending(false);
-      return;
-    }
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", data.user.id)
+          .maybeSingle();
 
-    if (profile.role !== "teacher" && profile.status !== "active") {
-      await supabase.auth.signOut();
-      setError("This account is not active. Ask an administrator for help.");
-      setPending(false);
-      return;
-    }
+        if (!profile || profile.deleted) {
+          await supabase.auth.signOut();
+          setError("This account no longer has access. Ask an administrator for help.");
+          return;
+        }
 
-    router.replace(homeForProfile(profile));
-    router.refresh();
+        if (profile.role !== "teacher" && profile.status !== "active") {
+          await supabase.auth.signOut();
+          setError("This account is not active. Ask an administrator for help.");
+          return;
+        }
+
+        formElement.reset();
+        router.replace(homeForProfile(profile));
+        router.refresh();
+      } catch {
+        setError("Could not sign in. Check your connection and try again.");
+      }
+    });
   }
 
   return (

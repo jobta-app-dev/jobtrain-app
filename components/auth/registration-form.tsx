@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BookOpenCheck, GraduationCap } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
@@ -37,13 +37,14 @@ export function RegistrationForm({
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pending, startTransition] = useTransition();
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const name = String(form.get("name")).trim();
     const email = String(form.get("email")).trim().toLowerCase();
     const password = String(form.get("password"));
@@ -62,41 +63,47 @@ export function RegistrationForm({
       return;
     }
 
-    setPending(true);
-    if (role === "teacher") {
-      const { data: validCode, error: inviteError } = await supabase.rpc("validate_teacher_invite", {
-        p_code: inviteCode,
-      });
-      if (inviteError || !validCode) {
-        setError("That invite code is invalid or has already been used.");
-        setPending(false);
-        return;
+    startTransition(async () => {
+      try {
+        if (role === "teacher") {
+          const { data: validCode, error: inviteError } = await supabase.rpc("validate_teacher_invite", {
+            p_code: inviteCode,
+          });
+          if (inviteError || !validCode) {
+            setError("That invite code is invalid or has already been used.");
+            return;
+          }
+        }
+
+        const metadata = role === "student"
+          ? { name, account_type: "student", class_id: selectedClass, workshop_id: selectedWorkshop || null }
+          : { name, account_type: "teacher", class_ids: selectedClasses, invite_code: inviteCode };
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: metadata },
+        });
+
+        if (signUpError || !data.user) {
+          setError(signUpError?.message ?? "Registration could not be completed.");
+          return;
+        }
+
+        if (!data.session) {
+          setNotice("Your account was created, but sign-in is not available yet. Contact the administrator.");
+          return;
+        }
+
+        formElement.reset();
+        setSelectedClass("");
+        setSelectedWorkshop("");
+        setSelectedClasses([]);
+        router.replace(role === "teacher" ? "/pending-approval" : "/student/today");
+        router.refresh();
+      } catch {
+        setError("Registration could not be completed. Check your connection and try again.");
       }
-    }
-
-    const metadata = role === "student"
-      ? { name, account_type: "student", class_id: selectedClass, workshop_id: selectedWorkshop || null }
-      : { name, account_type: "teacher", class_ids: selectedClasses, invite_code: inviteCode };
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: metadata },
     });
-
-    if (signUpError || !data.user) {
-      setError(signUpError?.message ?? "Registration could not be completed.");
-      setPending(false);
-      return;
-    }
-
-    if (!data.session) {
-      setNotice("Your account was created, but sign-in is not available yet. Contact the administrator.");
-      setPending(false);
-      return;
-    }
-
-    router.replace(role === "teacher" ? "/pending-approval" : "/student/today");
-    router.refresh();
   }
 
   const isTeacher = role === "teacher";
