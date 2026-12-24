@@ -1,0 +1,36 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    # Every 3 days at 03:17 UTC (10:17 WIB), off the hour to avoid load spikes
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase keepalive RPC
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "Skipping keepalive: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY secret is not configured."
+            exit 0
+          fi
+
+          response=$(curl --silent --show-error --fail-with-body \
+            -X POST "${SUPABASE_URL%/}/rest/v1/rpc/keepalive_ping" \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+
+          echo "$response"
+          printf '%s\n' "$response" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true' || {
+            echo "Unexpected keepalive response" >&2
+            exit 1
+          }
